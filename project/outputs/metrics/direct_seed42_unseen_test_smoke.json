@@ -1,0 +1,23 @@
+{
+  "method": "direct",
+  "split": "unseen_test",
+  "n": 16,
+  "final_accuracy": 0.0,
+  "parse_failure_rate": 0.875,
+  "mean_generated_tokens": 42.0625,
+  "mean_output_chars": 163.375,
+  "per_program": {
+    "APPEND_X -> REVERSE": {
+      "n": 8,
+      "accuracy": 0.0
+    },
+    "ROTATE_LEFT -> APPEND_X": {
+      "n": 8,
+      "accuracy": 0.0
+    }
+  },
+  "format_counts": {
+    "unparsed": 14,
+    "answer": 2
+  }
+}

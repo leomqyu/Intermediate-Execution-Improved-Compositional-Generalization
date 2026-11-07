@@ -1,0 +1,129 @@
+{
+  "seed": 1234,
+  "alphabet": "abcdef",
+  "lengths": [
+    4,
+    5,
+    6
+  ],
+  "train_compositions": [
+    [
+      "REVERSE",
+      "APPEND_X"
+    ],
+    [
+      "REVERSE",
+      "ROTATE_LEFT"
+    ],
+    [
+      "APPEND_X",
+      "ROTATE_LEFT"
+    ],
+    [
+      "ROTATE_LEFT",
+      "REVERSE"
+    ]
+  ],
+  "unseen_compositions": [
+    [
+      "APPEND_X",
+      "REVERSE"
+    ],
+    [
+      "ROTATE_LEFT",
+      "APPEND_X"
+    ]
+  ],
+  "split_counts": {
+    "train": 3600,
+    "val": 360,
+    "seen_test": 400,
+    "unseen_test": 400,
+    "primitive_test": 150,
+    "intervention": 100
+  },
+  "validation": {
+    "ok": true,
+    "problems": [],
+    "counts": {
+      "train": 3600,
+      "val": 360,
+      "seen_test": 400,
+      "unseen_test": 400,
+      "primitive_test": 150,
+      "intervention": 100
+    },
+    "program_counts": {
+      "REVERSE -> ROTATE_LEFT": {
+        "train": 800,
+        "val": 75,
+        "seen_test": 100
+      },
+      "ROTATE_LEFT -> REVERSE": {
+        "train": 700,
+        "val": 75,
+        "seen_test": 100
+      },
+      "APPEND_X -> ROTATE_LEFT": {
+        "train": 700,
+        "val": 75,
+        "seen_test": 100
+      },
+      "ROTATE_LEFT": {
+        "train": 200,
+        "val": 20,
+        "primitive_test": 50
+      },
+      "REVERSE -> APPEND_X": {
+        "train": 800,
+        "val": 75,
+        "seen_test": 100
+      },
+      "REVERSE": {
+        "train": 200,
+        "val": 20,
+        "primitive_test": 50
+      },
+      "APPEND_X": {
+        "train": 200,
+        "val": 20,
+        "primitive_test": 50
+      },
+      "APPEND_X -> REVERSE": {
+        "unseen_test": 200,
+        "intervention": 50
+      },
+      "ROTATE_LEFT -> APPEND_X": {
+        "unseen_test": 200,
+        "intervention": 50
+      }
+    },
+    "n_unique_pairs": 5010,
+    "first_ops_train": [
+      "APPEND_X",
+      "REVERSE",
+      "ROTATE_LEFT"
+    ],
+    "second_ops_train": [
+      "APPEND_X",
+      "REVERSE",
+      "ROTATE_LEFT"
+    ]
+  },
+  "mean_input_length": {
+    "train": 5.186111111111111,
+    "val": 5.252777777777778,
+    "seen_test": 5.245,
+    "unseen_test": 5.2425,
+    "primitive_test": 5.193333333333333,
+    "intervention": 5.17
+  },
+  "file_sha256": {
+    "train": "780fed6cf9efe2f6e6d3b370075a1b686f0e58b0e8915cb32104680e356a5fbb",
+    "val": "36018f43f442e84c4bb81341cd14f6173965489a18dad727ebd7e0aad9b8b709",
+    "seen_test": "9fd2d709ba5c7b727d93a4b78f3c614eff7852d5808d00643ab2d35b1b5f0dd2",
+    "unseen_test": "e26299f2350bdc8e24d7b91684c089f2effffa5db88e82272aae70bb9da360b8",
+    "primitive_test": "49274d9c3f58fa7ba580d6e7a0dca62c71d6c570aa56a5e8638da2de6788c698",
+    "intervention": "8cfea03c02571663670dd04b01bf0df617fe815e3453c8965c3e8c3a05f35d39"
+  }
+}
