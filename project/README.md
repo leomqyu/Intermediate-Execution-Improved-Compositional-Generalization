@@ -94,9 +94,8 @@ for the supervision target:
 - LoRA r=8, alpha=16, dropout 0
 - training seed 42; data seed 1234 (paired across methods)
 
-The 3-epoch pilot is archived under `project/outputs/pilot_3epoch/`; the longer
-schedule was chosen because validation loss was still decreasing at epoch 3 for
-all methods.
+The longer schedule was chosen because validation loss was still decreasing
+at epoch 3 for all methods (see the eval entries in each `train_meta.json`).
 
 ## Reproducing everything
 
