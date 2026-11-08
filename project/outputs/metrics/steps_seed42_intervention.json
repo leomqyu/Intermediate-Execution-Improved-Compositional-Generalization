@@ -1,0 +1,45 @@
+{
+  "oracle_control": {
+    "n": 100,
+    "accuracy": 0.49,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 6.23
+  },
+  "oracle_modified": {
+    "n": 100,
+    "accuracy": 0.42,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 6.37,
+    "output_changed_rate": 0.97,
+    "moved_toward_modified_state_rate": 0.42,
+    "original_answer_rate": 0.01
+  },
+  "state_only_control": {
+    "n": 100,
+    "accuracy": 0.48,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 10.2
+  },
+  "state_only_modified": {
+    "n": 100,
+    "accuracy": 0.41,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 10.42
+  },
+  "self_control": {
+    "n": 100,
+    "accuracy": 0.49,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 6.21
+  },
+  "self_modified": {
+    "n": 100,
+    "accuracy": 0.37,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 6.39,
+    "output_changed_rate": 0.97,
+    "moved_toward_modified_state_rate": 0.37,
+    "original_answer_rate": 0.0
+  },
+  "self_state_available_rate": 1.0
+}

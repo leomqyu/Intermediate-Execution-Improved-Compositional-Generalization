@@ -103,6 +103,10 @@ def main() -> None:
     train_ds = SFTDataset(train_items, tokenizer, args.method, cfg["max_length"])
     val_ds = SFTDataset(val_items, tokenizer, args.method, cfg["max_length"])
     target_lens = [len(target_text(it, args.method)) for it in train_items]
+    target_tokens = [
+        len(tokenizer(target_text(it, args.method) + tokenizer.eos_token, add_special_tokens=False)["input_ids"])
+        for it in train_items
+    ]
 
     n_epochs = 1 if args.smoke else cfg["epochs"]
     train_args = TrainingArguments(
@@ -121,8 +125,11 @@ def main() -> None:
         logging_dir=str(ROOT / "outputs" / "logs" / f"{args.method}_seed{args.seed}"),
         eval_strategy="epoch",
         save_strategy="epoch",
-        save_total_limit=1,
+        save_total_limit=2,
         save_safetensors=True,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
         seed=args.seed,
         data_seed=1234,
         report_to=[],
@@ -164,10 +171,13 @@ def main() -> None:
         "trainable_params": trainable,
         "total_params": total,
         "mean_target_chars": sum(target_lens) / len(target_lens),
+        "mean_target_tokens": sum(target_tokens) / len(target_tokens),
         "train_runtime_s": runtime,
         "train_loss": train_result.training_loss,
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
         "global_step": train_result.global_step,
+        "best_model_checkpoint": trainer.state.best_model_checkpoint,
+        "best_metric_eval_loss": trainer.state.best_metric,
         "log_history": trainer.state.log_history,
     }
     (out_dir / "train_meta.json").write_text(json.dumps(meta, indent=2))

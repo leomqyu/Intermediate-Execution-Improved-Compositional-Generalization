@@ -1,0 +1,574 @@
+{
+  "seeds": {
+    "direct": [
+      42
+    ],
+    "steps": [
+      42
+    ],
+    "copy": []
+  },
+  "main": {
+    "direct": {
+      "method": "direct",
+      "seeds": [
+        42
+      ],
+      "seen_acc": 0.8475,
+      "unseen_acc": 0.215,
+      "generalization_gap": 0.6325000000000001,
+      "primitive_acc": 0.8933333333333333,
+      "details": {
+        "seen_test": {
+          "mean_accuracy": 0.8475,
+          "per_seed": [
+            0.8475
+          ],
+          "bootstrap_ci_per_seed": [
+            [
+              0.81,
+              0.8825
+            ]
+          ],
+          "n": 400
+        },
+        "unseen_test": {
+          "mean_accuracy": 0.215,
+          "per_seed": [
+            0.215
+          ],
+          "bootstrap_ci_per_seed": [
+            [
+              0.1775,
+              0.2575
+            ]
+          ],
+          "n": 400
+        },
+        "primitive_test": {
+          "mean_accuracy": 0.8933333333333333,
+          "per_seed": [
+            0.8933333333333333
+          ],
+          "bootstrap_ci_per_seed": [
+            [
+              0.84,
+              0.94
+            ]
+          ],
+          "n": 150
+        }
+      }
+    },
+    "steps": {
+      "method": "steps",
+      "seeds": [
+        42
+      ],
+      "seen_acc": 0.9075,
+      "unseen_acc": 0.4625,
+      "generalization_gap": 0.44499999999999995,
+      "primitive_acc": 0.96,
+      "details": {
+        "seen_test": {
+          "mean_accuracy": 0.9075,
+          "per_seed": [
+            0.9075
+          ],
+          "bootstrap_ci_per_seed": [
+            [
+              0.8775,
+              0.935
+            ]
+          ],
+          "n": 400
+        },
+        "unseen_test": {
+          "mean_accuracy": 0.4625,
+          "per_seed": [
+            0.4625
+          ],
+          "bootstrap_ci_per_seed": [
+            [
+              0.4125,
+              0.5125
+            ]
+          ],
+          "n": 400
+        },
+        "primitive_test": {
+          "mean_accuracy": 0.96,
+          "per_seed": [
+            0.96
+          ],
+          "bootstrap_ci_per_seed": [
+            [
+              0.9266666666666666,
+              0.9866666666666667
+            ]
+          ],
+          "n": 150
+        }
+      }
+    }
+  },
+  "per_composition": {
+    "direct": {
+      "APPEND_X -> REVERSE": {
+        "method": "direct",
+        "composition": "APPEND_X -> REVERSE",
+        "seen": null,
+        "unseen": 0.0
+      },
+      "APPEND_X -> ROTATE_LEFT": {
+        "method": "direct",
+        "composition": "APPEND_X -> ROTATE_LEFT",
+        "seen": 0.95,
+        "unseen": null
+      },
+      "REVERSE -> APPEND_X": {
+        "method": "direct",
+        "composition": "REVERSE -> APPEND_X",
+        "seen": 0.89,
+        "unseen": null
+      },
+      "REVERSE -> ROTATE_LEFT": {
+        "method": "direct",
+        "composition": "REVERSE -> ROTATE_LEFT",
+        "seen": 0.81,
+        "unseen": null
+      },
+      "ROTATE_LEFT -> APPEND_X": {
+        "method": "direct",
+        "composition": "ROTATE_LEFT -> APPEND_X",
+        "seen": null,
+        "unseen": 0.43
+      },
+      "ROTATE_LEFT -> REVERSE": {
+        "method": "direct",
+        "composition": "ROTATE_LEFT -> REVERSE",
+        "seen": 0.74,
+        "unseen": null
+      }
+    },
+    "steps": {
+      "APPEND_X -> REVERSE": {
+        "method": "steps",
+        "composition": "APPEND_X -> REVERSE",
+        "seen": null,
+        "unseen": 0.01
+      },
+      "APPEND_X -> ROTATE_LEFT": {
+        "method": "steps",
+        "composition": "APPEND_X -> ROTATE_LEFT",
+        "seen": 0.94,
+        "unseen": null
+      },
+      "REVERSE -> APPEND_X": {
+        "method": "steps",
+        "composition": "REVERSE -> APPEND_X",
+        "seen": 0.94,
+        "unseen": null
+      },
+      "REVERSE -> ROTATE_LEFT": {
+        "method": "steps",
+        "composition": "REVERSE -> ROTATE_LEFT",
+        "seen": 0.83,
+        "unseen": null
+      },
+      "ROTATE_LEFT -> APPEND_X": {
+        "method": "steps",
+        "composition": "ROTATE_LEFT -> APPEND_X",
+        "seen": null,
+        "unseen": 0.915
+      },
+      "ROTATE_LEFT -> REVERSE": {
+        "method": "steps",
+        "composition": "ROTATE_LEFT -> REVERSE",
+        "seen": 0.92,
+        "unseen": null
+      }
+    }
+  },
+  "primitive": {
+    "direct": {
+      "APPEND_X": {
+        "method": "direct",
+        "op": "APPEND_X",
+        "accuracy": 0.9,
+        "n": 50
+      },
+      "REVERSE": {
+        "method": "direct",
+        "op": "REVERSE",
+        "accuracy": 0.92,
+        "n": 50
+      },
+      "ROTATE_LEFT": {
+        "method": "direct",
+        "op": "ROTATE_LEFT",
+        "accuracy": 0.86,
+        "n": 50
+      }
+    },
+    "steps": {
+      "APPEND_X": {
+        "method": "steps",
+        "op": "APPEND_X",
+        "accuracy": 0.98,
+        "n": 50
+      },
+      "REVERSE": {
+        "method": "steps",
+        "op": "REVERSE",
+        "accuracy": 0.96,
+        "n": 50
+      },
+      "ROTATE_LEFT": {
+        "method": "steps",
+        "op": "ROTATE_LEFT",
+        "accuracy": 0.94,
+        "n": 50
+      }
+    }
+  },
+  "error_decomposition": {
+    "direct": {
+      "seen_test": {
+        "method": "direct",
+        "split": "seen_test",
+        "n": 400,
+        "final": 0.8475,
+        "parse_failure": 0.0
+      },
+      "unseen_test": {
+        "method": "direct",
+        "split": "unseen_test",
+        "n": 400,
+        "final": 0.215,
+        "parse_failure": 0.0
+      }
+    },
+    "steps": {
+      "seen_test": {
+        "method": "steps",
+        "split": "seen_test",
+        "n": 400,
+        "final": 0.9075,
+        "parse_failure": 0.0,
+        "step1_accuracy": 0.96,
+        "n_step1_correct": 384,
+        "final_given_step1_correct": 0.9453125,
+        "state_consistent_continuation_accuracy": 0.9475,
+        "taxonomy": {
+          "correct": 0.9075,
+          "continuation_error": 0.0525,
+          "step1_error": 0.04
+        }
+      },
+      "unseen_test": {
+        "method": "steps",
+        "split": "unseen_test",
+        "n": 400,
+        "final": 0.4625,
+        "parse_failure": 0.0,
+        "step1_accuracy": 0.9775,
+        "n_step1_correct": 391,
+        "final_given_step1_correct": 0.4731457800511509,
+        "state_consistent_continuation_accuracy": 0.475,
+        "taxonomy": {
+          "continuation_error": 0.515,
+          "correct": 0.4625,
+          "step1_error": 0.0225
+        }
+      }
+    }
+  },
+  "intervention": {
+    "direct": {
+      "oracle_control": {
+        "method": "direct",
+        "condition": "oracle_control",
+        "accuracy": 0.25,
+        "original_answer_rate": 0.25,
+        "output_changed_rate": null,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.25,
+            "changed_rate": null,
+            "original_answer_rate": 0.25
+          }
+        ]
+      },
+      "oracle_modified": {
+        "method": "direct",
+        "condition": "oracle_modified",
+        "accuracy": 0.01,
+        "original_answer_rate": 0.13,
+        "output_changed_rate": 0.78,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.01,
+            "changed_rate": 0.78,
+            "original_answer_rate": 0.13
+          }
+        ]
+      },
+      "state_only_control": {
+        "method": "direct",
+        "condition": "state_only_control",
+        "accuracy": 0.35,
+        "original_answer_rate": 0.35,
+        "output_changed_rate": null,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.35,
+            "changed_rate": null,
+            "original_answer_rate": 0.35
+          }
+        ]
+      },
+      "state_only_modified": {
+        "method": "direct",
+        "condition": "state_only_modified",
+        "accuracy": 0.1,
+        "original_answer_rate": 0.05,
+        "output_changed_rate": 0.73,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.1,
+            "changed_rate": 0.73,
+            "original_answer_rate": 0.05
+          }
+        ]
+      }
+    },
+    "steps": {
+      "oracle_control": {
+        "method": "steps",
+        "condition": "oracle_control",
+        "accuracy": 0.49,
+        "original_answer_rate": 0.49,
+        "output_changed_rate": null,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.49,
+            "changed_rate": null,
+            "original_answer_rate": 0.49
+          }
+        ]
+      },
+      "oracle_modified": {
+        "method": "steps",
+        "condition": "oracle_modified",
+        "accuracy": 0.42,
+        "original_answer_rate": 0.01,
+        "output_changed_rate": 0.97,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.42,
+            "changed_rate": 0.97,
+            "original_answer_rate": 0.01
+          }
+        ]
+      },
+      "state_only_control": {
+        "method": "steps",
+        "condition": "state_only_control",
+        "accuracy": 0.48,
+        "original_answer_rate": 0.48,
+        "output_changed_rate": null,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.48,
+            "changed_rate": null,
+            "original_answer_rate": 0.48
+          }
+        ]
+      },
+      "state_only_modified": {
+        "method": "steps",
+        "condition": "state_only_modified",
+        "accuracy": 0.41,
+        "original_answer_rate": 0.02,
+        "output_changed_rate": 0.97,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.41,
+            "changed_rate": 0.97,
+            "original_answer_rate": 0.02
+          }
+        ]
+      },
+      "self_control": {
+        "method": "steps",
+        "condition": "self_control",
+        "accuracy": 0.49,
+        "original_answer_rate": 0.49,
+        "output_changed_rate": null,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.49,
+            "changed_rate": null,
+            "original_answer_rate": 0.49
+          }
+        ]
+      },
+      "self_modified": {
+        "method": "steps",
+        "condition": "self_modified",
+        "accuracy": 0.37,
+        "original_answer_rate": 0.0,
+        "output_changed_rate": 0.97,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.37,
+            "changed_rate": 0.97,
+            "original_answer_rate": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "cost": {
+    "direct": {
+      "method": "direct",
+      "seeds": [
+        42
+      ],
+      "mean_target_chars": 13.658333333333333,
+      "mean_target_tokens": 5.938055555555556,
+      "mean_generated_tokens_unseen": 6.415,
+      "train_runtime_s": [
+        551.5902855396271
+      ],
+      "train_loss": [
+        0.16048241684503026
+      ],
+      "global_step": [
+        2250
+      ],
+      "best_checkpoint_info": [
+        {
+          "best_metric_eval_loss": 0.1488988697528839,
+          "best_checkpoint": "checkpoint-1350"
+        }
+      ]
+    },
+    "steps": {
+      "method": "steps",
+      "seeds": [
+        42
+      ],
+      "mean_target_chars": 25.676111111111112,
+      "mean_target_tokens": 12.394166666666667,
+      "mean_generated_tokens_unseen": 14.1775,
+      "train_runtime_s": [
+        560.5125167369843
+      ],
+      "train_loss": [
+        0.08350245627015829
+      ],
+      "global_step": [
+        2250
+      ],
+      "best_checkpoint_info": [
+        {
+          "best_metric_eval_loss": 0.05579191446304321,
+          "best_checkpoint": "checkpoint-1350"
+        }
+      ]
+    }
+  },
+  "paired_comparisons": [
+    {
+      "split": "seen_test",
+      "a": "direct",
+      "b": "steps",
+      "mean_diff": -0.06,
+      "ci95": [
+        -0.06,
+        -0.06
+      ],
+      "seeds": [
+        42
+      ]
+    },
+    {
+      "split": "unseen_test",
+      "a": "direct",
+      "b": "steps",
+      "mean_diff": -0.2475,
+      "ci95": [
+        -0.2475,
+        -0.2475
+      ],
+      "seeds": [
+        42
+      ]
+    },
+    {
+      "split": "primitive_test",
+      "a": "direct",
+      "b": "steps",
+      "mean_diff": -0.06666666666666667,
+      "ci95": [
+        -0.06666666666666667,
+        -0.06666666666666667
+      ],
+      "seeds": [
+        42
+      ]
+    }
+  ]
+}

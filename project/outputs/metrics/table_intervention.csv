@@ -1,0 +1,11 @@
+accuracy,condition,method,original_answer_rate,output_changed_rate,per_seed,seeds
+0.25,oracle_control,direct,0.25,,"[{""seed"": 42, ""n"": 100, ""accuracy"": 0.25, ""changed_rate"": null, ""original_answer_rate"": 0.25}]",[42]
+0.01,oracle_modified,direct,0.13,0.78,"[{""seed"": 42, ""n"": 100, ""accuracy"": 0.01, ""changed_rate"": 0.78, ""original_answer_rate"": 0.13}]",[42]
+0.35,state_only_control,direct,0.35,,"[{""seed"": 42, ""n"": 100, ""accuracy"": 0.35, ""changed_rate"": null, ""original_answer_rate"": 0.35}]",[42]
+0.1,state_only_modified,direct,0.05,0.73,"[{""seed"": 42, ""n"": 100, ""accuracy"": 0.1, ""changed_rate"": 0.73, ""original_answer_rate"": 0.05}]",[42]
+0.49,oracle_control,steps,0.49,,"[{""seed"": 42, ""n"": 100, ""accuracy"": 0.49, ""changed_rate"": null, ""original_answer_rate"": 0.49}]",[42]
+0.42,oracle_modified,steps,0.01,0.97,"[{""seed"": 42, ""n"": 100, ""accuracy"": 0.42, ""changed_rate"": 0.97, ""original_answer_rate"": 0.01}]",[42]
+0.48,state_only_control,steps,0.48,,"[{""seed"": 42, ""n"": 100, ""accuracy"": 0.48, ""changed_rate"": null, ""original_answer_rate"": 0.48}]",[42]
+0.41,state_only_modified,steps,0.02,0.97,"[{""seed"": 42, ""n"": 100, ""accuracy"": 0.41, ""changed_rate"": 0.97, ""original_answer_rate"": 0.02}]",[42]
+0.49,self_control,steps,0.49,,"[{""seed"": 42, ""n"": 100, ""accuracy"": 0.49, ""changed_rate"": null, ""original_answer_rate"": 0.49}]",[42]
+0.37,self_modified,steps,0.0,0.97,"[{""seed"": 42, ""n"": 100, ""accuracy"": 0.37, ""changed_rate"": 0.97, ""original_answer_rate"": 0.0}]",[42]

@@ -1,0 +1,31 @@
+{
+  "method": "steps",
+  "split": "unseen_test",
+  "n": 400,
+  "final_accuracy": 0.4625,
+  "parse_failure_rate": 0.0,
+  "mean_generated_tokens": 14.1775,
+  "mean_output_chars": 28.8975,
+  "per_program": {
+    "APPEND_X -> REVERSE": {
+      "n": 200,
+      "accuracy": 0.01
+    },
+    "ROTATE_LEFT -> APPEND_X": {
+      "n": 200,
+      "accuracy": 0.915
+    }
+  },
+  "two_step": {
+    "n": 400,
+    "step1_accuracy": 0.9775,
+    "final_given_step1_correct": 0.4731457800511509,
+    "n_step1_correct": 391,
+    "state_consistent_continuation_accuracy": 0.475,
+    "error_taxonomy": {
+      "continuation_error_after_correct_step1": 206,
+      "correct_final": 185,
+      "step1_error": 9
+    }
+  }
+}

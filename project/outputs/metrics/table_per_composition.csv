@@ -1,0 +1,13 @@
+composition,method,seen,unseen
+APPEND_X -> REVERSE,direct,,0.0
+APPEND_X -> ROTATE_LEFT,direct,0.95,
+REVERSE -> APPEND_X,direct,0.89,
+REVERSE -> ROTATE_LEFT,direct,0.81,
+ROTATE_LEFT -> APPEND_X,direct,,0.43
+ROTATE_LEFT -> REVERSE,direct,0.74,
+APPEND_X -> REVERSE,steps,,0.01
+APPEND_X -> ROTATE_LEFT,steps,0.94,
+REVERSE -> APPEND_X,steps,0.94,
+REVERSE -> ROTATE_LEFT,steps,0.83,
+ROTATE_LEFT -> APPEND_X,steps,,0.915
+ROTATE_LEFT -> REVERSE,steps,0.92,

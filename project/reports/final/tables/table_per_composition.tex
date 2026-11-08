@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Composition & \multicolumn{2}{c}{Direct} & \multicolumn{2}{c}{Steps} \\
+ & seen & unseen & seen & unseen \\
+\midrule
+APPEND\_X$\to$REVERSE & -- & 0.0 & -- & 1.0 \\
+APPEND\_X$\to$ROTATE\_LEFT & 95.0 & -- & 94.0 & -- \\
+REVERSE$\to$APPEND\_X & 89.0 & -- & 94.0 & -- \\
+REVERSE$\to$ROTATE\_LEFT & 81.0 & -- & 83.0 & -- \\
+ROTATE\_LEFT$\to$APPEND\_X & -- & 43.0 & -- & 91.5 \\
+ROTATE\_LEFT$\to$REVERSE & 74.0 & -- & 92.0 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Accuracy (\%) by composition. Held-out compositions have no seen-test column.}
+\label{tab:percomp}
+\end{table}

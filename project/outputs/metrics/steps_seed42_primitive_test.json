@@ -1,0 +1,37 @@
+{
+  "method": "steps",
+  "split": "primitive_test",
+  "n": 150,
+  "final_accuracy": 0.96,
+  "parse_failure_rate": 0.0,
+  "mean_generated_tokens": 5.76,
+  "mean_output_chars": 13.52,
+  "per_program": {
+    "APPEND_X": {
+      "n": 50,
+      "accuracy": 0.98
+    },
+    "REVERSE": {
+      "n": 50,
+      "accuracy": 0.96
+    },
+    "ROTATE_LEFT": {
+      "n": 50,
+      "accuracy": 0.94
+    }
+  },
+  "primitive_on_two_step_split": {
+    "APPEND_X": {
+      "n": 50,
+      "accuracy": 0.98
+    },
+    "ROTATE_LEFT": {
+      "n": 50,
+      "accuracy": 0.94
+    },
+    "REVERSE": {
+      "n": 50,
+      "accuracy": 0.96
+    }
+  }
+}

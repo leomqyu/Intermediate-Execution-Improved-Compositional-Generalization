@@ -93,9 +93,10 @@ def make_prompts(tok, items, condition: str, states):
     return prompts
 
 
-def run_condition(model, tok, items, condition: str, states, expected, meta=None):
+def run_condition(model, tok, items, condition: str, states, expected, meta=None,
+                  max_new_tokens=48, batch_size=16):
     prompts = make_prompts(tok, items, condition, states)
-    texts, ntok = generate_texts(model, tok, prompts)
+    texts, ntok = generate_texts(model, tok, prompts, max_new_tokens=max_new_tokens, batch_size=batch_size)
     recs = []
     for it, st, exp, text, nt in zip(items, states, expected, texts, ntok):
         pred, ok = parse_final(text)
@@ -161,7 +162,8 @@ def main() -> None:
         ("state_only_control", s1, exp_orig),
         ("state_only_modified", s1_mod, exp_mod),
     ):
-        recs = run_condition(model, tok, items, cond, states, expected)
+        recs = run_condition(model, tok, items, cond, states, expected,
+                             max_new_tokens=args.max_new_tokens, batch_size=args.batch_size)
         all_recs.extend(recs)
         summaries[cond] = summarize(recs)
 
@@ -179,7 +181,7 @@ def main() -> None:
     # Self-generated state intervention, available for the Steps model.
     if args.method == "steps":
         std_prompts = [prompt_text(tok, user_prompt(it)) for it in items]
-        texts, _ = generate_texts(model, tok, std_prompts, max_new_tokens=args.max_new_tokens)
+        texts, _ = generate_texts(model, tok, std_prompts, max_new_tokens=args.max_new_tokens, batch_size=args.batch_size)
         model_s1, has_s1 = [], []
         for text in texts:
             st, ok = parse_step1(text)
@@ -192,8 +194,10 @@ def main() -> None:
             v_s1_mod = [corrupt_state(s, f"self:{it['id']}") for s, it in zip(v_s1, v_items)]
             v_exp_orig = [it["answer"] for it in v_items]
             v_exp_mod = [apply_op(it["program"][1], m) for it, m in zip(v_items, v_s1_mod)]
-            recs_c = run_condition(model, tok, v_items, "self_control", v_s1, v_exp_orig)
-            recs_m = run_condition(model, tok, v_items, "self_modified", v_s1_mod, v_exp_mod)
+            recs_c = run_condition(model, tok, v_items, "self_control", v_s1, v_exp_orig,
+                                   max_new_tokens=args.max_new_tokens, batch_size=args.batch_size)
+            recs_m = run_condition(model, tok, v_items, "self_modified", v_s1_mod, v_exp_mod,
+                                   max_new_tokens=args.max_new_tokens, batch_size=args.batch_size)
             all_recs.extend(recs_c)
             all_recs.extend(recs_m)
             summaries["self_control"] = summarize(recs_c)

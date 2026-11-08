@@ -1,7 +1,7 @@
 {
   "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
   "max_length": 256,
-  "epochs": 3,
+  "epochs": 10,
   "batch_size": 8,
   "eval_batch_size": 16,
   "grad_accum": 2,

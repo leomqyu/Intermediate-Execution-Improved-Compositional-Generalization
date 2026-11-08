@@ -1,0 +1,14 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Method & Target tokens & Generated tokens & Train time (s) & Best val loss \\
+\midrule
+Direct & 5.94 & 6.42 & 552 & 0.1489 \\
+Steps & 12.39 & 14.18 & 561 & 0.0558 \\
+\bottomrule
+\end{tabular}
+\caption{Compute and output-length accounting. Target and generated token counts are means per example; training uses the same 3{,}600 examples for every method.}
+\label{tab:cost}
+\end{table}

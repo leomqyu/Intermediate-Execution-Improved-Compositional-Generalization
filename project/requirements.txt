@@ -1,0 +1,7 @@
+torch==2.5.1+cu124
+transformers==4.49.0
+peft==0.14.0
+accelerate==1.2.1
+datasets==3.3.2
+numpy
+matplotlib

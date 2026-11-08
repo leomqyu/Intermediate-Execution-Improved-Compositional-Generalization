@@ -1,0 +1,7 @@
+accuracy,method,n,op
+0.9,direct,50,APPEND_X
+0.92,direct,50,REVERSE
+0.86,direct,50,ROTATE_LEFT
+0.98,steps,50,APPEND_X
+0.96,steps,50,REVERSE
+0.94,steps,50,ROTATE_LEFT
