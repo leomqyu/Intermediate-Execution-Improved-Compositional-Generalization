@@ -1,0 +1,31 @@
+{
+  "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+  "max_length": 256,
+  "epochs": 10,
+  "batch_size": 8,
+  "eval_batch_size": 16,
+  "grad_accum": 2,
+  "learning_rate": 0.0002,
+  "lr_scheduler": "cosine",
+  "warmup_ratio": 0.03,
+  "weight_decay": 0.0,
+  "num_workers": 2,
+  "lora": {
+    "r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.0,
+    "bias": "none",
+    "task_type": "CAUSAL_LM",
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "method": "steps",
+  "dataset_version": "clean-permutation-v2"
+}

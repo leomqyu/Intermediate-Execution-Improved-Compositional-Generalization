@@ -1,0 +1,22 @@
+Execution environment for the corrected v2 experiments
+=======================================================
+Cluster:        HKU AI-Research2
+Partition:      interactive (L40S interactive node)
+Node:           SPGL-1-1
+GPU:            NVIDIA L40S, 46068 MiB, driver 580.159.04
+Allocation:     Slurm interactive allocation job 118486
+                (8 CPUs, 64 GB RAM, 1 GPU, time limit 08:00:00)
+Launch pattern: srun --jobid=118486 --overlap --ntasks=1 --cpus-per-task=8
+No Slurm gpu/gpu_shared partition, no sbatch, and no multi-GPU execution were
+used for any reported v2 result.
+
+Query captured during the run:
+  hostname: SPGL-1-1
+  SLURM_JOB_ID=118486
+  SLURM_JOB_PARTITION=interactive
+  NVIDIA L40S, 46068 MiB, 580.159.04
+
+Base model: Qwen/Qwen2.5-0.5B-Instruct
+Training:   LoRA rank 8 / alpha 16, BF16, 10 epochs, seed 42, data seed 1234
+Checkpoint selection: lowest validation loss (no test data used)
+Dataset:    clean-permutation-v2

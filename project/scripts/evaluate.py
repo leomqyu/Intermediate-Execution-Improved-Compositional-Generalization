@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT))
 
 from src.data import read_jsonl  # noqa: E402
 from src.model_utils import load_trained_adapter  # noqa: E402
-from src.ops import apply_op  # noqa: E402
+from src.ops import apply_op as apply_op_v1  # noqa: E402
+from src.ops_v2 import apply_op as apply_op_v2  # noqa: E402
 from src.prompts import (  # noqa: E402
     answer_set,
     parse_final,
@@ -44,7 +45,8 @@ def generate(model, tok, prompts, max_new_tokens: int = 48):
     return texts, n_tokens
 
 
-def run_split(model, tok, items, split: str, method: str, batch_size: int = 16, max_new_tokens: int = 48):
+def run_split(model, tok, items, split: str, method: str, batch_size: int = 16, max_new_tokens: int = 48,
+              apply_op=apply_op_v1):
     prompts = [prompt_text(tok, user_prompt(it)) for it in items]
     records = []
     for start in range(0, len(items), batch_size):
@@ -163,23 +165,28 @@ def main() -> None:
     ap.add_argument("--splits", nargs="+", default=["seen_test", "unseen_test", "primitive_test"])
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--max-new-tokens", type=int, default=48)
+    ap.add_argument("--data-dir", type=Path, default=ROOT / "data" / "processed")
+    ap.add_argument("--metrics-dir", type=Path, default=ROOT / "outputs" / "metrics")
+    ap.add_argument("--checkpoint-dir", type=Path, default=ROOT / "checkpoints")
+    ap.add_argument("--ops-version", choices=["v1", "v2"], default="v1")
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
 
-    ckpt = ROOT / "checkpoints" / f"{args.method}_seed{args.seed}"
+    ckpt = args.checkpoint_dir / f"{args.method}_seed{args.seed}"
     if args.smoke:
-        ckpt = ROOT / "checkpoints" / f"smoke_{args.method}_seed{args.seed}"
+        ckpt = args.checkpoint_dir / f"smoke_{args.method}_seed{args.seed}"
     model, tok = load_trained_adapter(ckpt)
     model.eval()
-    metrics_dir = ROOT / "outputs" / "metrics"
+    metrics_dir = args.metrics_dir
     metrics_dir.mkdir(parents=True, exist_ok=True)
     for split in args.splits:
-        items = read_jsonl(ROOT / "data" / "processed" / f"{split}.jsonl")
+        items = read_jsonl(args.data_dir / f"{split}.jsonl")
         if args.smoke:
             items = items[:16]
         records = run_split(
             model, tok, items, split, args.method,
             batch_size=args.batch_size, max_new_tokens=args.max_new_tokens,
+            apply_op=apply_op_v2 if args.ops_version == "v2" else apply_op_v1,
         )
         agg = aggregate(records, args.method, split)
         tag = f"{args.method}_seed{args.seed}_{split}" + ("_smoke" if args.smoke else "")

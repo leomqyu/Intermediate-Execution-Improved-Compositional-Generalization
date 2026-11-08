@@ -1,0 +1,26 @@
+{
+  "method": "copy",
+  "split": "primitive_test",
+  "n": 150,
+  "final_accuracy": 0.74,
+  "parse_failure_rate": 0.0,
+  "mean_generated_tokens": 11.28,
+  "mean_output_chars": 25.42,
+  "per_program": {
+    "REVERSE": {
+      "n": 50,
+      "accuracy": 0.74
+    },
+    "ROTATE_LEFT": {
+      "n": 50,
+      "accuracy": 0.72
+    },
+    "SWAP_FIRST_TWO": {
+      "n": 50,
+      "accuracy": 0.76
+    }
+  },
+  "format_counts": {
+    "answer": 150
+  }
+}

@@ -1,0 +1,36 @@
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+/grp01/cs_yzyu/mqyu26/workspace/cw/8014-proj/.venv/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:629: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.7` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+/grp01/cs_yzyu/mqyu26/workspace/cw/8014-proj/.venv/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:634: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.8` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+/grp01/cs_yzyu/mqyu26/workspace/cw/8014-proj/.venv/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:651: UserWarning: `do_sample` is set to `False`. However, `top_k` is set to `20` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_k`.
+  warnings.warn(
+{
+  "oracle_control": {
+    "n": 100,
+    "accuracy": 0.25,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 6.26
+  },
+  "oracle_modified": {
+    "n": 100,
+    "accuracy": 0.01,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 6.45,
+    "output_changed_rate": 0.78,
+    "moved_toward_modified_state_rate": 0.01,
+    "original_answer_rate": 0.13
+  },
+  "state_only_control": {
+    "n": 100,
+    "accuracy": 0.35,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 6.22
+  },
+  "state_only_modified": {
+    "n": 100,
+    "accuracy": 0.1,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 6.33
+  }
+}

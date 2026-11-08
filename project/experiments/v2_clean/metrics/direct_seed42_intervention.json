@@ -1,0 +1,74 @@
+{
+  "self_state_available_rate": 0.0,
+  "self_step1_exact_accuracy": 0.0,
+  "oracle_control": {
+    "n": 100,
+    "accuracy": 0.02,
+    "parse_failure_rate": 0.0,
+    "original_answer_rate": 0.02,
+    "mean_generated_tokens": 3.65,
+    "per_composition": {
+      "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+        "n": 50,
+        "accuracy": 0.0
+      },
+      "SWAP_FIRST_TWO -> REVERSE": {
+        "n": 50,
+        "accuracy": 0.04
+      }
+    }
+  },
+  "oracle_modified": {
+    "n": 100,
+    "accuracy": 0.01,
+    "parse_failure_rate": 0.0,
+    "original_answer_rate": 0.05,
+    "mean_generated_tokens": 3.64,
+    "output_changed_rate": 0.88,
+    "per_composition": {
+      "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+        "n": 50,
+        "accuracy": 0.02
+      },
+      "SWAP_FIRST_TWO -> REVERSE": {
+        "n": 50,
+        "accuracy": 0.0
+      }
+    }
+  },
+  "state_only_control": {
+    "n": 100,
+    "accuracy": 0.06,
+    "parse_failure_rate": 0.0,
+    "original_answer_rate": 0.06,
+    "mean_generated_tokens": 3.69,
+    "per_composition": {
+      "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+        "n": 50,
+        "accuracy": 0.02
+      },
+      "SWAP_FIRST_TWO -> REVERSE": {
+        "n": 50,
+        "accuracy": 0.1
+      }
+    }
+  },
+  "state_only_modified": {
+    "n": 100,
+    "accuracy": 0.04,
+    "parse_failure_rate": 0.0,
+    "original_answer_rate": 0.16,
+    "mean_generated_tokens": 3.66,
+    "output_changed_rate": 0.72,
+    "per_composition": {
+      "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+        "n": 50,
+        "accuracy": 0.04
+      },
+      "SWAP_FIRST_TWO -> REVERSE": {
+        "n": 50,
+        "accuracy": 0.04
+      }
+    }
+  }
+}

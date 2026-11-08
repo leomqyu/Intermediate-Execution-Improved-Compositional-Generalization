@@ -1,0 +1,121 @@
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+/grp01/cs_yzyu/mqyu26/workspace/cw/8014-proj/.venv/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:629: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.7` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+/grp01/cs_yzyu/mqyu26/workspace/cw/8014-proj/.venv/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:634: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.8` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+/grp01/cs_yzyu/mqyu26/workspace/cw/8014-proj/.venv/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:651: UserWarning: `do_sample` is set to `False`. However, `top_k` is set to `20` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_k`.
+  warnings.warn(
+{
+  "self_state_available_rate": 1.0,
+  "self_step1_exact_accuracy": 0.96,
+  "self_correct_step1_subset": {
+    "n": 96,
+    "self_control_accuracy": 0.9375,
+    "self_modified_accuracy": 0.9270833333333334
+  },
+  "oracle_control": {
+    "n": 100,
+    "accuracy": 0.94,
+    "parse_failure_rate": 0.0,
+    "original_answer_rate": 0.94,
+    "mean_generated_tokens": 3.66,
+    "per_composition": {
+      "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+        "n": 50,
+        "accuracy": 0.92
+      },
+      "SWAP_FIRST_TWO -> REVERSE": {
+        "n": 50,
+        "accuracy": 0.96
+      }
+    }
+  },
+  "oracle_modified": {
+    "n": 100,
+    "accuracy": 0.92,
+    "parse_failure_rate": 0.0,
+    "original_answer_rate": 0.01,
+    "mean_generated_tokens": 3.65,
+    "output_changed_rate": 0.99,
+    "per_composition": {
+      "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+        "n": 50,
+        "accuracy": 0.96
+      },
+      "SWAP_FIRST_TWO -> REVERSE": {
+        "n": 50,
+        "accuracy": 0.88
+      }
+    }
+  },
+  "state_only_control": {
+    "n": 100,
+    "accuracy": 0.72,
+    "parse_failure_rate": 0.0,
+    "original_answer_rate": 0.72,
+    "mean_generated_tokens": 3.68,
+    "per_composition": {
+      "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+        "n": 50,
+        "accuracy": 0.92
+      },
+      "SWAP_FIRST_TWO -> REVERSE": {
+        "n": 50,
+        "accuracy": 0.52
+      }
+    }
+  },
+  "state_only_modified": {
+    "n": 100,
+    "accuracy": 0.67,
+    "parse_failure_rate": 0.0,
+    "original_answer_rate": 0.03,
+    "mean_generated_tokens": 3.71,
+    "output_changed_rate": 0.97,
+    "per_composition": {
+      "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+        "n": 50,
+        "accuracy": 0.94
+      },
+      "SWAP_FIRST_TWO -> REVERSE": {
+        "n": 50,
+        "accuracy": 0.4
+      }
+    }
+  },
+  "self_control": {
+    "n": 100,
+    "accuracy": 0.9,
+    "parse_failure_rate": 0.0,
+    "original_answer_rate": 0.9,
+    "mean_generated_tokens": 3.66,
+    "per_composition": {
+      "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+        "n": 50,
+        "accuracy": 0.86
+      },
+      "SWAP_FIRST_TWO -> REVERSE": {
+        "n": 50,
+        "accuracy": 0.94
+      }
+    }
+  },
+  "self_modified": {
+    "n": 100,
+    "accuracy": 0.92,
+    "parse_failure_rate": 0.0,
+    "original_answer_rate": 0.02,
+    "mean_generated_tokens": 3.65,
+    "output_changed_rate": 0.99,
+    "per_composition": {
+      "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+        "n": 50,
+        "accuracy": 0.96
+      },
+      "SWAP_FIRST_TWO -> REVERSE": {
+        "n": 50,
+        "accuracy": 0.88
+      }
+    }
+  }
+}

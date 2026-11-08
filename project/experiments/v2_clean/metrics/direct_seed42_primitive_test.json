@@ -1,0 +1,26 @@
+{
+  "method": "direct",
+  "split": "primitive_test",
+  "n": 150,
+  "final_accuracy": 0.76,
+  "parse_failure_rate": 0.0,
+  "mean_generated_tokens": 5.6866666666666665,
+  "mean_output_chars": 13.226666666666667,
+  "per_program": {
+    "REVERSE": {
+      "n": 50,
+      "accuracy": 0.72
+    },
+    "ROTATE_LEFT": {
+      "n": 50,
+      "accuracy": 0.82
+    },
+    "SWAP_FIRST_TWO": {
+      "n": 50,
+      "accuracy": 0.74
+    }
+  },
+  "format_counts": {
+    "answer": 150
+  }
+}

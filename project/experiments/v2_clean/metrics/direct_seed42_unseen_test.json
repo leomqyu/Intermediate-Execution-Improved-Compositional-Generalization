@@ -1,0 +1,22 @@
+{
+  "method": "direct",
+  "split": "unseen_test",
+  "n": 400,
+  "final_accuracy": 0.0025,
+  "parse_failure_rate": 0.0,
+  "mean_generated_tokens": 5.625,
+  "mean_output_chars": 13.2125,
+  "per_program": {
+    "ROTATE_LEFT -> SWAP_FIRST_TWO": {
+      "n": 200,
+      "accuracy": 0.005
+    },
+    "SWAP_FIRST_TWO -> REVERSE": {
+      "n": 200,
+      "accuracy": 0.0
+    }
+  },
+  "format_counts": {
+    "answer": 400
+  }
+}

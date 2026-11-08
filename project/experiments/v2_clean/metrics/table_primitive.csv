@@ -1,0 +1,10 @@
+accuracy,method,n,op
+0.72,direct,50,REVERSE
+0.82,direct,50,ROTATE_LEFT
+0.74,direct,50,SWAP_FIRST_TWO
+0.88,steps,50,REVERSE
+0.98,steps,50,ROTATE_LEFT
+0.98,steps,50,SWAP_FIRST_TWO
+0.74,copy,50,REVERSE
+0.72,copy,50,ROTATE_LEFT
+0.76,copy,50,SWAP_FIRST_TWO

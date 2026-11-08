@@ -1,0 +1,30 @@
+{
+  "method": "copy",
+  "split": "seen_test",
+  "n": 400,
+  "final_accuracy": 0.79,
+  "parse_failure_rate": 0.0,
+  "mean_generated_tokens": 11.1775,
+  "mean_output_chars": 25.3925,
+  "per_program": {
+    "REVERSE -> ROTATE_LEFT": {
+      "n": 100,
+      "accuracy": 0.8
+    },
+    "REVERSE -> SWAP_FIRST_TWO": {
+      "n": 100,
+      "accuracy": 0.85
+    },
+    "ROTATE_LEFT -> REVERSE": {
+      "n": 100,
+      "accuracy": 0.8
+    },
+    "SWAP_FIRST_TWO -> ROTATE_LEFT": {
+      "n": 100,
+      "accuracy": 0.71
+    }
+  },
+  "format_counts": {
+    "answer": 400
+  }
+}

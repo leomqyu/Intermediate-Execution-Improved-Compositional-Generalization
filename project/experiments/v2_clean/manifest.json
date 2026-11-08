@@ -1,0 +1,36 @@
+{
+  "experiment": "v2_clean",
+  "dataset_version": "clean-permutation-v2",
+  "seeds": {
+    "direct": [
+      42
+    ],
+    "steps": [
+      42
+    ],
+    "copy": [
+      42
+    ]
+  },
+  "main": {
+    "direct": {
+      "seen": 0.8425,
+      "unseen": 0.0025,
+      "gap": 0.8400000000000001,
+      "primitive": 0.76
+    },
+    "steps": {
+      "seen": 0.885,
+      "unseen": 0.85,
+      "gap": 0.03500000000000003,
+      "primitive": 0.9466666666666667
+    },
+    "copy": {
+      "seen": 0.79,
+      "unseen": 0.0025,
+      "gap": 0.7875000000000001,
+      "primitive": 0.74
+    }
+  },
+  "summary_file": "experiments/v2_clean/metrics/summary.json"
+}

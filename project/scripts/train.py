@@ -73,13 +73,19 @@ def main() -> None:
     ap.add_argument("--config", type=Path, required=True)
     ap.add_argument("--method", required=True, choices=["direct", "steps", "copy"])
     ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--data-dir", type=Path, default=ROOT / "data" / "processed")
+    ap.add_argument("--output-dir", type=Path, default=None)
+    ap.add_argument("--dataset-version", default=None)
     ap.add_argument("--smoke", action="store_true", help="tiny run for pipeline checks")
     args = ap.parse_args()
 
     cfg = json.loads(args.config.read_text())
-    out_dir = ROOT / "checkpoints" / f"{args.method}_seed{args.seed}"
+    if args.output_dir is not None:
+        out_dir = args.output_dir
+    else:
+        out_dir = ROOT / "checkpoints" / f"{args.method}_seed{args.seed}"
     if args.smoke:
-        out_dir = ROOT / "checkpoints" / f"smoke_{args.method}_seed{args.seed}"
+        out_dir = out_dir.parent / f"smoke_{out_dir.name}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     done_marker = out_dir / "DONE.json"
@@ -94,8 +100,8 @@ def main() -> None:
     trainable, total = count_trainable(model)
     print(f"trainable params: {trainable:,} / {total:,} ({100*trainable/total:.3f}%)")
 
-    train_items = read_jsonl(ROOT / "data" / "processed" / "train.jsonl")
-    val_items = read_jsonl(ROOT / "data" / "processed" / "val.jsonl")
+    train_items = read_jsonl(args.data_dir / "train.jsonl")
+    val_items = read_jsonl(args.data_dir / "val.jsonl")
     if args.smoke:
         train_items = train_items[:64]
         val_items = val_items[:32]
@@ -165,6 +171,8 @@ def main() -> None:
         "method": args.method,
         "seed": args.seed,
         "config": cfg,
+        "dataset_version": args.dataset_version or cfg.get("dataset_version"),
+        "data_dir": str(args.data_dir),
         "smoke": args.smoke,
         "train_examples": len(train_items),
         "val_examples": len(val_items),

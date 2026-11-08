@@ -13,3 +13,4 @@ project/data/processed/
 *.synctex.gz
 project/.cache/
 *.blg
+!project/experiments/**/logs/*.log

@@ -1,0 +1,208 @@
+{
+  "dataset_version": "clean-permutation-v2",
+  "seed": 1234,
+  "alphabet": "abcdef",
+  "lengths": [
+    4,
+    5,
+    6
+  ],
+  "operations": [
+    "REVERSE",
+    "ROTATE_LEFT",
+    "SWAP_FIRST_TWO"
+  ],
+  "train_compositions": [
+    [
+      "REVERSE",
+      "SWAP_FIRST_TWO"
+    ],
+    [
+      "REVERSE",
+      "ROTATE_LEFT"
+    ],
+    [
+      "SWAP_FIRST_TWO",
+      "ROTATE_LEFT"
+    ],
+    [
+      "ROTATE_LEFT",
+      "REVERSE"
+    ]
+  ],
+  "unseen_compositions": [
+    [
+      "SWAP_FIRST_TWO",
+      "REVERSE"
+    ],
+    [
+      "ROTATE_LEFT",
+      "SWAP_FIRST_TWO"
+    ]
+  ],
+  "split_counts": {
+    "train": 3600,
+    "val": 360,
+    "seen_test": 400,
+    "unseen_test": 400,
+    "primitive_test": 150,
+    "intervention": 100
+  },
+  "validation": {
+    "ok": true,
+    "problems": [],
+    "input_overlap": {
+      "train": {
+        "train": 900,
+        "val": 0,
+        "seen_test": 0,
+        "unseen_test": 0,
+        "primitive_test": 0,
+        "intervention": 0
+      },
+      "val": {
+        "train": 0,
+        "val": 183,
+        "seen_test": 0,
+        "unseen_test": 0,
+        "primitive_test": 0,
+        "intervention": 0
+      },
+      "seen_test": {
+        "train": 0,
+        "val": 0,
+        "seen_test": 190,
+        "unseen_test": 0,
+        "primitive_test": 0,
+        "intervention": 0
+      },
+      "unseen_test": {
+        "train": 0,
+        "val": 0,
+        "seen_test": 0,
+        "unseen_test": 239,
+        "primitive_test": 0,
+        "intervention": 0
+      },
+      "primitive_test": {
+        "train": 0,
+        "val": 0,
+        "seen_test": 0,
+        "unseen_test": 0,
+        "primitive_test": 105,
+        "intervention": 0
+      },
+      "intervention": {
+        "train": 0,
+        "val": 0,
+        "seen_test": 0,
+        "unseen_test": 0,
+        "primitive_test": 0,
+        "intervention": 73
+      }
+    },
+    "input_pool_sizes": {
+      "train": 900,
+      "val": 200,
+      "seen_test": 200,
+      "unseen_test": 250,
+      "primitive_test": 150,
+      "intervention": 100
+    },
+    "length_means": {
+      "train": 5.2,
+      "val": 5.2,
+      "seen_test": 5.2,
+      "unseen_test": 5.2,
+      "primitive_test": 5.2,
+      "intervention": 5.2
+    },
+    "length_fractions": {
+      "train": {
+        "4": 0.2,
+        "5": 0.4,
+        "6": 0.4
+      },
+      "val": {
+        "4": 0.2,
+        "5": 0.4,
+        "6": 0.4
+      },
+      "seen_test": {
+        "4": 0.2,
+        "5": 0.4,
+        "6": 0.4
+      },
+      "unseen_test": {
+        "4": 0.2,
+        "5": 0.4,
+        "6": 0.4
+      },
+      "primitive_test": {
+        "4": 0.2,
+        "5": 0.4,
+        "6": 0.4
+      },
+      "intervention": {
+        "4": 0.2,
+        "5": 0.4,
+        "6": 0.4
+      }
+    },
+    "program_counts": {
+      "train": {
+        "REVERSE -> SWAP_FIRST_TWO": 800,
+        "REVERSE -> ROTATE_LEFT": 800,
+        "SWAP_FIRST_TWO -> ROTATE_LEFT": 700,
+        "ROTATE_LEFT -> REVERSE": 700,
+        "REVERSE": 200,
+        "ROTATE_LEFT": 200,
+        "SWAP_FIRST_TWO": 200
+      },
+      "val": {
+        "REVERSE -> SWAP_FIRST_TWO": 75,
+        "REVERSE -> ROTATE_LEFT": 75,
+        "SWAP_FIRST_TWO -> ROTATE_LEFT": 75,
+        "ROTATE_LEFT -> REVERSE": 75,
+        "REVERSE": 20,
+        "ROTATE_LEFT": 20,
+        "SWAP_FIRST_TWO": 20
+      },
+      "seen_test": {
+        "REVERSE -> SWAP_FIRST_TWO": 100,
+        "REVERSE -> ROTATE_LEFT": 100,
+        "SWAP_FIRST_TWO -> ROTATE_LEFT": 100,
+        "ROTATE_LEFT -> REVERSE": 100
+      },
+      "unseen_test": {
+        "SWAP_FIRST_TWO -> REVERSE": 200,
+        "ROTATE_LEFT -> SWAP_FIRST_TWO": 200
+      },
+      "primitive_test": {
+        "REVERSE": 50,
+        "ROTATE_LEFT": 50,
+        "SWAP_FIRST_TWO": 50
+      },
+      "intervention": {
+        "SWAP_FIRST_TWO -> REVERSE": 50,
+        "ROTATE_LEFT -> SWAP_FIRST_TWO": 50
+      }
+    },
+    "unique_inputs": {
+      "train": 900,
+      "val": 183,
+      "seen_test": 190,
+      "unseen_test": 239,
+      "primitive_test": 105,
+      "intervention": 73
+    }
+  },
+  "file_sha256": {
+    "train": "745c84080fd340137c0a8448d0f61dd4b4cdbe5e7e6005950d97a158f4e4232a",
+    "val": "b4ca96a03ab670b7345d42e0426644fbda38bce220089986cdb037ef25cf360f",
+    "seen_test": "0f52a049808a8dc3070601677722859e646fa77d3c81d3c9fc5ef3f812ad17db",
+    "unseen_test": "b429af06c7d608ebe1e21c4d27e5ddd315d2d2bf96ddadffe6feea322a5be299",
+    "primitive_test": "5d95eabed052818870477094da6956a311d73ca3b92ffac67cd6600129fcc946",
+    "intervention": "ae05a54f8f5063791a807f8598947e66442fc81b5d5c007ef54c767fa2d6726c"
+  }
+}

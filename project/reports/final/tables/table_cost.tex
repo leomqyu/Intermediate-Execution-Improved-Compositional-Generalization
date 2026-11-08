@@ -1,15 +1,15 @@
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{lcccc}
+\begin{tabular}{lccc}
 \toprule
-Method & Target tokens & Generated tokens & Train time (s) & Best val loss \\
+Method & Target tokens & Generated tokens & Train time (s) \\
 \midrule
-Direct & 5.94 & 6.42 & 552 & 0.1489 \\
-Steps & 12.39 & 14.18 & 561 & 0.0558 \\
-Copy & 11.55 & 11.98 & 556 & 0.0728 \\
+Direct & 5.62 & 5.62 & 548 \\
+Steps & 11.96 & 13.25 & 543 \\
+Copy & 11.24 & 11.23 & 546 \\
 \bottomrule
 \end{tabular}
-\caption{Compute and output-length accounting. Target and generated token counts are means per example; training uses the same 3{,}600 examples for every method.}
+\caption{v2 compute accounting. Token counts are means per example.}
 \label{tab:cost}
 \end{table}
