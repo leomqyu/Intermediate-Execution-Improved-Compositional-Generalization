@@ -1,0 +1,12 @@
+{
+  "purpose": "supplementary primitive-domain diagnostic; not used for training or model selection",
+  "seed": 1234,
+  "path": "data/processed/diagnostic.jsonl",
+  "n": 150,
+  "counts": {
+    "reverse_plain": 50,
+    "reverse_with_x": 50,
+    "append_rotated": 50
+  },
+  "sha256": "40a96c035ef165b2892507e0bc39e8570d4e9d69b7a2a5aee0c2c153af49de0b"
+}

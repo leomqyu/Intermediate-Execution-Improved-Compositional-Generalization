@@ -3,3 +3,5 @@ final,final_given_step1_correct,method,n,n_step1_correct,parse_failure,split,sta
 0.215,,direct,400,,0.0,unseen_test,,,
 0.9075,0.9453125,steps,400,384,0.0,seen_test,0.9475,0.96,"{""correct"": 0.9075, ""continuation_error"": 0.0525, ""step1_error"": 0.04}"
 0.4625,0.4731457800511509,steps,400,391,0.0,unseen_test,0.475,0.9775,"{""continuation_error"": 0.515, ""correct"": 0.4625, ""step1_error"": 0.0225}"
+0.87,,copy,400,,0.0,seen_test,,,
+0.195,,copy,400,,0.0,unseen_test,,,

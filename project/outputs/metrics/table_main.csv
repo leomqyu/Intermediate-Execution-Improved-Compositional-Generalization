@@ -1,3 +1,4 @@
 generalization_gap,method,primitive_acc,seeds,seen_acc,unseen_acc
 0.6325000000000001,direct,0.8933333333333333,[42],0.8475,0.215
 0.44499999999999995,steps,0.96,[42],0.9075,0.4625
+0.675,copy,0.84,[42],0.87,0.195

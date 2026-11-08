@@ -1,0 +1,22 @@
+{
+  "method": "copy",
+  "split": "diagnostic",
+  "n": 150,
+  "final_accuracy": 0.6533333333333333,
+  "parse_failure_rate": 0.0,
+  "mean_generated_tokens": 12.006666666666666,
+  "mean_output_chars": 26.386666666666667,
+  "per_program": {
+    "APPEND_X": {
+      "n": 50,
+      "accuracy": 0.92
+    },
+    "REVERSE": {
+      "n": 100,
+      "accuracy": 0.52
+    }
+  },
+  "format_counts": {
+    "answer": 150
+  }
+}

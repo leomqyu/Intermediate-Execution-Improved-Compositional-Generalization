@@ -1,0 +1,547 @@
+\documentclass{article}
+\usepackage{iclr2027_conference}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\input{math_commands.tex}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+
+\input{numbers.tex}
+
+\title{Do Intermediate Execution Steps Improve Compositional Generalization?\\
+A Controlled Study with String Transformations}
+
+\author{Anonymous Author(s)\\
+Course project report}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We ask whether supervising correct intermediate execution states improves a
+language model's ability to compose familiar operations in unseen orders.  We
+build a fully deterministic two-step string-transformation task with three
+primitive operations, four training compositions, and two held-out
+compositions, and fine-tune Qwen2.5-0.5B-Instruct with LoRA under three matched
+supervision schemes: final answers only (Direct), the correct first intermediate
+state plus the final answer (Steps), and an input copy plus the final answer
+(Copy control).  Overall, Steps reaches \StepsUnseen\% exact-match accuracy on
+held-out compositions, compared with \DirectUnseen\% for Direct and
+\CopyUnseen\% for Copy.  The aggregate gain is, however, composition-specific.
+On \texttt{ROTATE\_LEFT}$\to$\texttt{APPEND\_X}, Steps reaches
+\StepsRLA\% versus \DirectRLA\% (Direct) and \CopyRLA\% (Copy).  On
+\texttt{APPEND\_X}$\to$\texttt{REVERSE}, every method is near zero
+(\StepsAR\%, \DirectAR\%, and \CopyAR\%), because this composition requires
+applying \texttt{REVERSE} to a string containing \texttt{x}, a primitive-input
+combination never seen in training.  A supplementary diagnostic confirms this
+domain shift: plain \texttt{REVERSE} is solved at \StepsRevPlain\% by Steps, but
+\texttt{REVERSE} on an \texttt{x}-containing string drops to \StepsRevX\%.
+Error decomposition shows that the first step is almost always correct
+(\StepsStepOneUnseen\% on held-out compositions) and that failures are
+continuation failures, concentrated in the out-of-domain composition.  In a
+textual intervention experiment, perturbing the intermediate state changes the
+Steps model's answer in \StepsOracleModChanged\% of cases and almost never
+leaves the original answer intact (\StepsOracleModOrig\%), showing that the
+model reads the state it is given; but it still cannot overcome the primitive
+domain shift.  Intermediate-step supervision therefore improves compositional
+generalization for held-out compositions whose primitive invocations remain
+in-distribution, but it does not repair out-of-domain primitive application.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Compositional generalization is the ability to apply familiar components in
+novel combinations.  Sequence-to-sequence models trained on the SCAN benchmark
+can memorize training commands yet fail on new combinations of the same
+primitives \citep{lake2018generalization}; systematic behaviour is still a
+well-known weakness of neural networks \citep{hupkes2020compositionality}.
+Chain-of-thought (CoT) training is often argued to improve compositional
+generalization by exposing intermediate reasoning states, allowing a model to
+reuse learned skills in new orders \citep{yao2026cot,kong2026traces}.  However,
+generated reasoning text is not necessarily used faithfully
+\citep{lanham2023measuring,chen2025reasoning}.  It is therefore unclear whether
+supervising intermediate states helps because the model actually reads and
+continues from those states, or merely because longer targets change the
+optimization problem in some other way.
+
+This project isolates that question with a minimal, fully deterministic task.
+A model receives a string and a two-operation program and must output the
+result.  We compare three supervision schemes that are identical in data,
+optimizer, LoRA configuration, and training budget:
+\textbf{Direct} (final answer only), \textbf{Steps} (correct first intermediate
+state plus final answer), and \textbf{Copy control} (a copy of the input plus
+final answer, approximately matching the extra output length of Steps without
+revealing an intermediate execution result).  The test sets contain (i)
+compositions seen in training and (ii) compositions whose exact ordered pair
+never appears in training, although every primitive operation and every
+operation in both step positions does.  Every example is filtered so that the
+ordered program yields a different answer from its reversed order, from the
+intermediate state, and from applying only one of the operations; the task is
+therefore genuinely order-sensitive.  We also include a supplementary
+diagnostic that changes the input domain of a primitive, because our held-out
+split turns out to contain a confound that is scientifically important.
+
+Our contributions are:
+\begin{itemize}
+\item a reproducible, order-sensitive synthetic benchmark with a strict
+held-out-composition split and automatic leakage and executability checks;
+\item a controlled comparison of Direct, Steps, and Copy supervision under an
+identical LoRA training budget;
+\item an error decomposition, a textual intermediate-state intervention, and a
+primitive-domain diagnostic that separate primitive failure, incorrect first
+steps, continuation failure, and out-of-domain primitive application.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Compositional generalization.}
+SCAN \citep{lake2018generalization} showed that recurrent sequence-to-sequence
+models generalize poorly to new combinations of familiar primitive commands.
+\citet{hupkes2020compositionality} decomposed compositionality into several
+notions and introduced PCFG SET, a synthetic benchmark designed to test
+systematicity with carefully controlled train/test splits.  Our task follows
+the same philosophy: operations are deterministic, the vocabulary is small,
+and generalization is measured on new ordered combinations of primitives that
+are individually familiar.
+
+\paragraph{Intermediate supervision and reasoning traces.}
+\citet{yao2026cot} argue theoretically and empirically that CoT training
+enables models to combine simpler learned skills and to generalize to
+out-of-distribution compositions.  \citet{kong2026traces} study when reasoning
+traces become reusable modules and provide a structural account of
+compositional generalization in language-model reasoning.  Both lines of work
+motivate intermediate supervision, but they do not isolate whether the model
+reads the intermediate state it has written.  Our intervention experiment
+addresses this directly at the text level.
+
+\paragraph{Faithfulness of intermediate text.}
+\citet{lanham2023measuring} and \citet{chen2025reasoning} show that
+chain-of-thought text can be unfaithful: a model's output may not depend on the
+reasoning it appears to produce.  This motivates our perturbation test.  We
+emphasize that a textual intervention is evidence about input--output
+sensitivity, not proof of an internal causal mechanism, and we interpret it
+accordingly.\footnote{We could not locate a publicly indexed paper with the
+exact title ``Do Models Read What They Write?''; we therefore discuss the
+closest verifiable faithfulness work.}
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Operations and task}
+
+Let $\Sigma=\{a,b,c,d,e,f\}$.  A program is an ordered sequence of one or two
+operations applied left to right:
+\begin{align*}
+\texttt{REVERSE}(s) &= s[::-1],\\
+\texttt{APPEND\_X}(s) &= s\,\texttt{x},\\
+\texttt{ROTATE\_LEFT}(s) &= s[1:] + s[0].
+\end{align*}
+For example, \texttt{ROTATE\_LEFT(abcd) = bcda}.  Operations are implemented as
+deterministic Python functions in \texttt{project/src/ops.py}.  Programs are
+evaluated by a single reference executor, and every generated example stores
+its full state trajectory.
+
+\subsection{Data and compositional split}
+
+Inputs have length 4--6 and all characters are distinct.  The model sees four
+two-operation compositions in training:
+\texttt{REVERSE}$\to$\texttt{APPEND\_X},
+\texttt{REVERSE}$\to$\texttt{ROTATE\_LEFT},
+\texttt{APPEND\_X}$\to$\texttt{ROTATE\_LEFT}, and
+\texttt{ROTATE\_LEFT}$\to$\texttt{REVERSE}.
+The held-out test compositions are
+\texttt{APPEND\_X}$\to$\texttt{REVERSE} and
+\texttt{ROTATE\_LEFT}$\to$\texttt{APPEND\_X}.
+Single-operation examples for all three primitives are also part of training, so
+every operation appears as a primitive, as a first step, and as a second step.
+Table~\ref{tab:data} summarizes the splits; full generation rules, per-program
+counts, and file hashes are stored in \texttt{project/data/manifest.json}.
+
+Two-step examples are filtered so that the answer differs from the input, from
+the first intermediate state, from applying only the second operation to the
+input, and from executing the reversed operation order.  This removes
+degenerate items for which different programs coincide, so a correct answer
+cannot be explained by an order-insensitive shortcut.  A global uniqueness
+constraint on $(\text{input},\text{program})$ pairs prevents exact duplicates
+across splits.  The generator is seeded (data seed 1234), and unit tests verify
+all of the above properties, including reference-executor agreement.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Split & Train & Validation & Seen test & Unseen test & Primitive test & Intervention \\
+\midrule
+Examples & 3{,}600 & 360 & 400 & 400 & 150 & 100 \\
+\bottomrule
+\end{tabular}
+\caption{Dataset sizes.  The intervention set uses the two held-out
+compositions and is disjoint from the test examples.}
+\label{tab:data}
+\end{table}
+
+\subsection{Model and training}
+
+We fine-tune \texttt{Qwen/Qwen2.5-0.5B-Instruct} \citep{qwen2024technical} with
+LoRA \citep{hu2022lora} (rank 8, $\alpha=16$, dropout 0) on all attention and
+MLP projection matrices.  All three conditions start from the same pretrained
+checkpoint and use the same data, optimizer, learning rate ($2\times10^{-4}$,
+cosine schedule, 3\% warmup), effective batch size 16, 10 epochs, and seed 42.
+Loss is applied only to assistant target tokens; prompt tokens are masked with
+$-100$.  We use BF16 on a single NVIDIA L40S (48~GB).  The checkpoint with the
+lowest validation loss is selected at the end of training; no test data are used
+for model selection.
+
+\subsection{Supervision conditions}
+
+The user prompt is identical in all conditions:
+\begin{quote}\ttfamily\small
+Input: \textit{string}\\
+Operations: \textit{OP1} -> \textit{OP2}
+\end{quote}
+The assistant target differs:
+\begin{itemize}
+\item \textbf{Direct}: \texttt{Answer: \textit{final}}.
+\item \textbf{Steps}: \texttt{Step 1: \textit{intermediate}}\\ \texttt{Answer: \textit{final}}
+(two-step examples only; single-operation examples use the Direct target).
+\item \textbf{Copy}: \texttt{Copy: \textit{input}}\\ \texttt{Answer: \textit{final}}.
+\end{itemize}
+Copy is an approximate output-length control: it adds roughly as many characters
+as a Steps intermediate state on two-step inputs, but it contains no execution
+result.  It is not a perfect control for token length or compute, and we do not
+claim otherwise.
+
+\subsection{Evaluation metrics}
+
+We report exact-match accuracy of the parsed final answer.  For the Steps model
+we additionally report (i) exact-match accuracy of the first intermediate state,
+(ii) final accuracy conditional on a correct first step, and (iii)
+\emph{state-consistent continuation} accuracy: the fraction of examples for
+which the final answer equals the second operation applied to the model's own
+predicted first state.  We also aggregate errors into first-step errors and
+continuation errors.  For all methods we report primitive-operation accuracy.
+
+\subsection{Intermediate-state intervention}
+
+The intervention set contains 100 examples from the held-out compositions.  We
+compare four conditions.  In the \emph{oracle control}, the correct first state
+is inserted as \texttt{Step 1: \textit{state}} before decoding.  In the
+\emph{oracle modified} condition, one character of that state is replaced by
+\texttt{y} (a symbol absent from the normal state distribution); the
+state-consistent expected answer is obtained by applying the second operation
+to the modified state.  The \emph{state-only} conditions additionally instruct
+the model that previous operations have already been applied and that it must
+apply only the remaining operation to the given state.  For the Steps model we
+also run \emph{self-state} conditions: the model first generates its own first
+step, after which we either keep it or perturb it in the same way.
+
+\subsection{Primitive-domain diagnostic}
+
+The held-out composition \texttt{APPEND\_X}$\to$\texttt{REVERSE} applies
+\texttt{REVERSE} to a string that contains \texttt{x}.  In training,
+\texttt{REVERSE} is only ever applied to strings over $a$--$f$.  To test whether
+this domain shift, rather than ordering alone, explains failure on that
+composition, we construct a supplementary 150-example diagnostic set (not used
+for training or model selection).  It contains (i) \texttt{REVERSE} on ordinary
+$a$--$f$ strings, (ii) \texttt{REVERSE} on strings that end in \texttt{x}, and
+(iii) \texttt{APPEND\_X} on rotated $a$--$f$ strings.  This diagnostic does not
+alter any main test set; it is used only to interpret the held-out results.
+
+\section{Experiments and Results}
+\label{sec:results}
+
+\subsection{Setup}
+
+All results below come from real training and inference on the L40S interactive
+node.  Each method was trained once with seed 42 (data seed 1234).  Training
+takes 550--570 seconds per method.  Exact-match accuracy is measured on 400
+seen-composition examples, 400 unseen-composition examples, and 150 primitive
+examples.  Confidence intervals in Table~\ref{tab:main} are 95\% nonparametric
+bootstrap intervals over test examples.
+
+\input{tables/table_main.tex}
+
+\subsection{RQ1: Does intermediate supervision improve unseen compositions?}
+
+Table~\ref{tab:main} and Figure~\ref{fig:main} summarize the main result.
+Direct reaches \DirectSeen\% on seen compositions but only \DirectUnseen\% on
+held-out compositions, a gap of \DirectGap\ points.  Steps reaches
+\StepsSeen\% and \StepsUnseen\%, reducing the gap to \StepsGap\ points.  The
+paired difference on unseen compositions is \GainDirectStepsUnseen\ points
+(Steps minus Direct; 95\% paired bootstrap CI).  The Copy control reaches
+\CopySeen\% seen and \CopyUnseen\% unseen, with a gap of \CopyGap\ points.
+Copy is statistically comparable to Direct on unseen compositions
+(\GainDirectCopyUnseen\ points for Copy minus Direct) and \DiffStepsCopyUnseen\
+points below Steps (Steps minus Copy).  Because Copy adds approximately the
+same output length as Steps, the approximate length control does not explain the
+Steps gain.
+
+\input{tables/table_per_composition.tex}
+
+The aggregate numbers hide a crucial asymmetry between the two held-out
+compositions (Table~\ref{tab:percomp}).  On
+\texttt{ROTATE\_LEFT}$\to$\texttt{APPEND\_X}, Steps reaches \StepsRLA\%, versus
+\DirectRLA\% for Direct and \CopyRLA\% for Copy.  On
+\texttt{APPEND\_X}$\to$\texttt{REVERSE}, all methods are near zero
+(\StepsAR\%, \DirectAR\%, and \CopyAR\%).  The aggregate +24.8-point Steps gain
+is therefore driven almost entirely by one composition.  This is not a reason
+to discard the aggregate result, but it changes its interpretation: the effect
+is conditional on the held-out composition, not uniform.
+
+\input{tables/table_diagnostic.tex}
+
+The diagnostic explains the asymmetry.  Plain \texttt{REVERSE} is solved at
+\DirectRevPlain\% by Direct, \StepsRevPlain\% by Steps, and \CopyRevPlain\% by
+Copy.  When the input contains \texttt{x}, accuracy drops to \DirectRevX\%,
+\StepsRevX\%, and \CopyRevX\%, respectively.  \texttt{APPEND\_X} on a rotated
+input remains easy (\DirectAppRot\%, \StepsAppRot\%, \CopyAppRot\%).  The
+held-out \texttt{APPEND\_X}$\to$\texttt{REVERSE} composition is the only one
+that requires applying \texttt{REVERSE} to an \texttt{x}-containing string, a
+primitive invocation never seen in training.  Its near-zero accuracy is
+therefore better explained by a primitive-domain shift than by failure to
+compose two familiar operations in a new order.  By contrast,
+\texttt{ROTATE\_LEFT}$\to$\texttt{APPEND\_X} applies each primitive in a domain
+seen in training, and it is the composition on which Steps shows a large gain.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{../../outputs/figures/fig_main_accuracy.png}
+\caption{Seen and unseen-composition exact-match accuracy for the three
+supervision schemes.  The aggregate unseen score mixes one clean held-out
+composition with one composition that also induces a primitive-domain shift.}
+\label{fig:main}
+\end{figure}
+
+\subsection{RQ2: Where do errors come from?}
+
+\input{tables/table_primitive.tex}
+
+Primitive accuracy on the main primitive test is high for all methods
+(Table~\ref{tab:primitive}): Direct reaches \DirectPrim\%, Steps \StepsPrim\%,
+and Copy \CopyPrim\%.  This test uses only $a$--$f$ inputs, so it does not cover
+the \texttt{x}-containing input domain discussed above.  Even so, it shows that
+the low unseen-composition accuracy of Direct is not simply a failure to learn
+the individual operations on the training domain.
+
+\input{tables/table_steps_by_comp.tex}
+
+Table~\ref{tab:stepscomp} decomposes Steps errors by held-out composition.  On
+\texttt{ROTATE\_LEFT}$\to$\texttt{APPEND\_X}, first-step accuracy is
+\StepsRLAStepOne\%, final accuracy conditional on a correct first step is
+\StepsRLAFinalGiven\%, and state-consistent continuation accuracy is
+\StepsRLACont\%.  On \texttt{APPEND\_X}$\to$\texttt{REVERSE}, first-step
+accuracy is still \StepsARStepOne\%, but final accuracy conditional on a correct
+first step collapses to \StepsARFinalGiven\%, and state-consistent continuation
+to \StepsARCont\%.  The first step is not the problem in either case.  The
+continuation step is the problem, and it is catastrophic only when the second
+operation must be applied outside its training input domain.
+
+\input{tables/table_error.tex}
+
+Aggregated over both held-out compositions, Table~\ref{tab:error} reports
+\StepsStepOneUnseen\% first-step accuracy and only \StepsFinalGivenUnseen\%
+final accuracy given a correct first step; \StepsContErrUnseen\% of all unseen
+two-step examples are continuation errors after a correct first step.  The
+per-composition breakdown shows that this aggregate continuation error is
+almost entirely due to the out-of-domain composition.  Parsing failures are
+negligible (\StepsParseErrUnseen\% for Steps; zero for Direct and Copy on all
+splits).  We therefore cannot attribute all unseen-composition errors to
+compositional ordering; part of the failure is primitive-domain extrapolation.
+
+This decomposition is available only for the Steps model, because Direct and
+Copy do not produce an intermediate state during standard inference.  For those
+models we use primitive accuracy and the state-given continuation results in
+Section~\ref{sec:rq3} as indirect evidence.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.60\linewidth]{../../outputs/figures/fig_error_taxonomy.png}
+\caption{Error decomposition for the Steps model on seen and held-out
+compositions.  On held-out compositions, most errors are continuation errors
+after a correct first step; this aggregate is dominated by the
+out-of-domain \texttt{APPEND\_X}$\to$\texttt{REVERSE} composition.}
+\label{fig:errors}
+\end{figure}
+
+\subsection{RQ3: Does the model use the intermediate state?}
+\label{sec:rq3}
+
+\input{tables/table_intervention.tex}
+
+Table~\ref{tab:intervention} reports the intervention results.
+For the Steps model, supplying the correct oracle state yields
+\StepsOracleCtrl\% accuracy.  Perturbing one character of that state changes the
+predicted answer in \StepsOracleModChanged\% of cases, and the original
+(unperturbed) answer is produced only \StepsOracleModOrig\% of the time; the
+answer is consistent with the perturbed state in \StepsOracleMod\% of cases.
+The same qualitative pattern holds for the model's own generated state:
+self-state control accuracy is \StepsSelfCtrl\%, perturbing the self-generated
+state changes \StepsSelfModChanged\% of outputs, and only \StepsSelfModOrig\%
+reproduce the original answer.  The state-only conditions, which explicitly
+remove the original operation history, show the same direction (control
+\StepsStateCtrl\%, perturbed \StepsStateMod\%).
+
+These results indicate that the Steps model conditions its continuation on the
+textual intermediate state rather than blindly recomputing the whole program.
+The perturbation effect is large and directionally correct.  At the same time,
+state-consistent accuracy under perturbation (\StepsOracleMod\%) is lower than
+control accuracy (\StepsOracleCtrl\%), so using the state and executing the
+remaining operation correctly are separate abilities.  The per-composition
+breakdown makes this explicit: oracle-state control accuracy is
+\StepsRLAOracleCtrl\% on \texttt{ROTATE\_LEFT}$\to$\texttt{APPEND\_X} but
+\StepsAROracleCtrl\% on \texttt{APPEND\_X}$\to$\texttt{REVERSE}, and the
+corresponding perturbed-state consistent accuracies are \StepsRLAOracleMod\%
+and \StepsAROracleMod\%.  Because a perturbed state can conflict with the
+original operation history, the state-only conditions remove that conflict by
+explicitly asking the model to continue only from the given state; they show
+the same direction as the oracle-history conditions.  Even with the correct
+state in front of it, the model cannot reverse an \texttt{x}-containing string.  This is consistent with the
+primitive-domain diagnostic and cautions against reading the aggregate
+intervention numbers as evidence that intermediate supervision solves
+compositional generalization in general.
+
+Direct shows a very different pattern: oracle control accuracy is
+\DirectOracleCtrl\%, perturbing the state changes \DirectOracleModChanged\% of
+outputs, the original answer is produced only \DirectOracleModOrig\% of the
+time, and the perturbed-state consistent rate is only \DirectOracleMod\%.
+Copy is similar (oracle control \CopyOracleCtrl\%, perturbed consistent
+\CopyOracleMod\%).  Their outputs are sensitive to the text but are not
+reliably computed from it.  This is evidence about textual sensitivity, not
+about internal neural mechanisms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.68\linewidth]{../../outputs/figures/fig_intervention.png}
+\caption{Textual intermediate-state intervention accuracy.  Correct-state
+control versus modified-state continuation and state-only conditions.}
+\label{fig:intervention}
+\end{figure}
+
+\subsection{Compute and output-length accounting}
+
+\input{tables/table_cost.tex}
+
+Table~\ref{tab:cost} records the cost of each condition.  Steps targets contain
+\StepsTargetTokens\ tokens on average, versus \DirectTargetTokens\ for Direct
+and \CopyTargetTokens\ for Copy; at inference, the corresponding mean generated
+lengths on unseen examples are \DirectGenTokens, \StepsGenTokens, and
+\CopyGenTokens\ tokens.  The Copy condition is therefore a useful approximate
+control for the extra output length of Steps, although it does not match the
+semantic content or the exact per-example token count.  Training time is
+comparable across methods because the number of examples and optimization steps
+is identical.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Intermediate supervision helps, but only when the primitive
+invocation stays in distribution.}
+The cleanest evidence is the held-out \texttt{ROTATE\_LEFT}$\to$\texttt{APPEND\_X}
+composition, where Steps reaches \StepsRLA\% versus \DirectRLA\% for Direct and
+\CopyRLA\% for Copy.  All primitives in this composition are applied to input
+domains seen in training, and intermediate supervision gives a large gain.  The
+result is consistent with the hypothesis that supervising a correct
+intermediate state trains the model to condition its second computation on an
+explicit intermediate result, rather than only teaching it the primitives
+(which all methods learn reasonably well).
+
+\paragraph{It does not repair primitive-domain shift.}
+The \texttt{APPEND\_X}$\to$\texttt{REVERSE} composition is near zero for every
+method, and the diagnostic shows why: \texttt{REVERSE} on an \texttt{x}-containing
+string is itself almost entirely unsolved (\StepsRevX\% for Steps, versus
+\StepsRevPlain\% on ordinary strings).  Even placing the correct intermediate
+state in the prompt does not help (\StepsAROracleCtrl\% oracle-state accuracy).
+The aggregate +24.8-point effect of Steps is therefore not evidence that
+intermediate supervision makes a model compositional in general; it is
+evidence that it helps on the held-out composition whose primitive invocations
+are in distribution.  This is a more precise and more defensible conclusion than
+a single aggregate score would support.
+
+\paragraph{What remains hard.}
+On the clean held-out composition, the first step is nearly solved
+(\StepsRLAStepOne\%) and the remaining errors are continuation errors
+(\StepsRLAFinalGiven\% final accuracy conditional on a correct first step).  The
+model can produce and consume the intermediate state, but executing the second
+operation in the new composition is still the bottleneck.  On the confounded
+composition, the bottleneck is the out-of-domain primitive itself.
+
+\paragraph{Can output length explain the result?}
+The Copy control is designed to test a simple length explanation.  It adds an
+input-copy line whose length is close to that of the Steps intermediate state,
+and it is trained with the same budget.  Copy is statistically comparable to
+Direct on unseen compositions (\GainDirectCopyUnseen\ points for Copy minus
+Direct) and \DiffStepsCopyUnseen\ points below Steps on the clean held-out
+composition.  A length-only explanation is therefore not supported.  Copy is not
+a perfect control: the copy has no execution content, and the exact token counts
+differ.  We treat it as an approximate control, not as a decisive causal
+manipulation.
+
+\paragraph{Textual intervention versus internal mechanism.}
+The perturbation experiment shows that the Steps model's output depends on the
+textual intermediate state.  It does not show that the model uses an internal
+state in the same way, nor that the generated step is faithful in every
+example.  The state-consistent accuracy under perturbation is well below
+100\%, and the modified symbol \texttt{y} is outside the normal state
+distribution.  These are genuine limitations, and we do not interpret the
+intervention as a neural causal analysis.
+
+\section{Limitations and Conclusion}
+\label{sec:limitations}
+
+The study has several limitations.  It uses one small model
+(Qwen2.5-0.5B-Instruct), one training seed, a synthetic string task, and
+two-step programs.  Test sets contain 400 examples, so individual accuracy
+differences carry non-trivial uncertainty.  The Copy control matches output
+length only approximately.  The intervention is textual, and the perturbed
+state is out of distribution.
+
+Most importantly, the held-out split is not balanced with respect to
+primitive-input domains.  \texttt{ROTATE\_LEFT}$\to$\texttt{APPEND\_X} applies
+\texttt{APPEND\_X} to strings over $a$--$f$, as in training, while
+\texttt{APPEND\_X}$\to$\texttt{REVERSE} applies \texttt{REVERSE} to a string
+containing \texttt{x}, which never happens in training.  The two held-out
+compositions therefore do not test the same thing.  We report this rather than
+modifying the test set after seeing the results.  A better design for future
+work would hold the primitive-input domain fixed across held-out compositions
+(e.g., include training examples in which \texttt{REVERSE} is applied to
+\texttt{x}-containing strings, or choose held-out compositions that only
+recombine primitives within their training domains).  Only then can the effect
+of intermediate supervision on ordering be isolated cleanly.
+
+Within these limits, the answer to our research question is positive but
+conditional.  Supervising correct intermediate execution states improves
+generalization to an unseen composition of familiar operations when each
+primitive invocation remains in its training domain, and the gain is not
+explained by a simple output-length change in our control.  It does not repair
+failures caused by applying a primitive to a new input domain.  The model learns
+to produce and consume an intermediate state, but executing the second
+operation in a novel composition remains the bottleneck.
+
+\section*{Reproducibility Statement}
+Data are generated deterministically with seed 1234 by
+\texttt{project/scripts/generate\_data.py}; unit tests verify operations,
+splits, leakage, discriminability, and reference-executor agreement.  Training,
+evaluation, intervention, and aggregation are separate scripts with JSON
+configs and fixed seeds.  All reported numbers are derived from the
+per-example prediction files under \texttt{project/outputs/metrics/}; the
+aggregation script regenerates the LaTeX number macros and result tables from
+those files.  The exact commands are listed in \texttt{project/README.md}.
+
+\section*{AI Use Statement}
+Generative AI tools were used to assist with code implementation, experiment
+orchestration, and manuscript editing.  The author designed the study, ran all
+experiments on the allocated GPU, and verified every reported number against
+the saved prediction files.
+
+\bibliographystyle{iclr2027_conference}
+\bibliography{references}
+
+\end{document}

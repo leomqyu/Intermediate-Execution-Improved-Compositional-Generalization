@@ -1,3 +1,4 @@
 best_checkpoint_info,global_step,mean_generated_tokens_unseen,mean_target_chars,mean_target_tokens,method,seeds,train_loss,train_runtime_s
 "[{""best_metric_eval_loss"": 0.1488988697528839, ""best_checkpoint"": ""checkpoint-1350""}]",[2250],6.415,13.658333333333333,5.938055555555556,direct,[42],[0.16048241684503026],[551.5902855396271]
 "[{""best_metric_eval_loss"": 0.05579191446304321, ""best_checkpoint"": ""checkpoint-1350""}]",[2250],14.1775,25.676111111111112,12.394166666666667,steps,[42],[0.08350245627015829],[560.5125167369843]
+"[{""best_metric_eval_loss"": 0.0727996900677681, ""best_checkpoint"": ""checkpoint-1125""}]",[2250],11.9775,25.844444444444445,11.552777777777777,copy,[42],[0.0862997495908704],[556.3475441932678]

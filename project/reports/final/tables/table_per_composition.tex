@@ -1,17 +1,17 @@
 \begin{table}[t]
 \centering
 \footnotesize
-\begin{tabular}{lcccc}
+\begin{tabular}{lcccccc}
 \toprule
-Composition & \multicolumn{2}{c}{Direct} & \multicolumn{2}{c}{Steps} \\
- & seen & unseen & seen & unseen \\
+Composition & \multicolumn{2}{c}{Direct} & \multicolumn{2}{c}{Steps} & \multicolumn{2}{c}{Copy} \\
+ & seen & unseen & seen & unseen & seen & unseen \\
 \midrule
-APPEND\_X$\to$REVERSE & -- & 0.0 & -- & 1.0 \\
-APPEND\_X$\to$ROTATE\_LEFT & 95.0 & -- & 94.0 & -- \\
-REVERSE$\to$APPEND\_X & 89.0 & -- & 94.0 & -- \\
-REVERSE$\to$ROTATE\_LEFT & 81.0 & -- & 83.0 & -- \\
-ROTATE\_LEFT$\to$APPEND\_X & -- & 43.0 & -- & 91.5 \\
-ROTATE\_LEFT$\to$REVERSE & 74.0 & -- & 92.0 & -- \\
+APPEND\_X$\to$REVERSE & -- & 0.0 & -- & 1.0 & -- & 0.0 \\
+APPEND\_X$\to$ROTATE\_LEFT & 95.0 & -- & 94.0 & -- & 90.0 & -- \\
+REVERSE$\to$APPEND\_X & 89.0 & -- & 94.0 & -- & 87.0 & -- \\
+REVERSE$\to$ROTATE\_LEFT & 81.0 & -- & 83.0 & -- & 85.0 & -- \\
+ROTATE\_LEFT$\to$APPEND\_X & -- & 43.0 & -- & 91.5 & -- & 39.0 \\
+ROTATE\_LEFT$\to$REVERSE & 74.0 & -- & 92.0 & -- & 86.0 & -- \\
 \bottomrule
 \end{tabular}
 \caption{Accuracy (\%) by composition. Held-out compositions have no seen-test column.}

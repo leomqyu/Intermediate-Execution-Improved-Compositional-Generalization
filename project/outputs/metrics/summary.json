@@ -6,7 +6,9 @@
     "steps": [
       42
     ],
-    "copy": []
+    "copy": [
+      42
+    ]
   },
   "main": {
     "direct": {
@@ -110,6 +112,57 @@
           "n": 150
         }
       }
+    },
+    "copy": {
+      "method": "copy",
+      "seeds": [
+        42
+      ],
+      "seen_acc": 0.87,
+      "unseen_acc": 0.195,
+      "generalization_gap": 0.675,
+      "primitive_acc": 0.84,
+      "details": {
+        "seen_test": {
+          "mean_accuracy": 0.87,
+          "per_seed": [
+            0.87
+          ],
+          "bootstrap_ci_per_seed": [
+            [
+              0.835,
+              0.9
+            ]
+          ],
+          "n": 400
+        },
+        "unseen_test": {
+          "mean_accuracy": 0.195,
+          "per_seed": [
+            0.195
+          ],
+          "bootstrap_ci_per_seed": [
+            [
+              0.155,
+              0.235
+            ]
+          ],
+          "n": 400
+        },
+        "primitive_test": {
+          "mean_accuracy": 0.84,
+          "per_seed": [
+            0.84
+          ],
+          "bootstrap_ci_per_seed": [
+            [
+              0.7733333333333333,
+              0.9
+            ]
+          ],
+          "n": 150
+        }
+      }
     }
   },
   "per_composition": {
@@ -188,6 +241,44 @@
         "seen": 0.92,
         "unseen": null
       }
+    },
+    "copy": {
+      "APPEND_X -> REVERSE": {
+        "method": "copy",
+        "composition": "APPEND_X -> REVERSE",
+        "seen": null,
+        "unseen": 0.0
+      },
+      "APPEND_X -> ROTATE_LEFT": {
+        "method": "copy",
+        "composition": "APPEND_X -> ROTATE_LEFT",
+        "seen": 0.9,
+        "unseen": null
+      },
+      "REVERSE -> APPEND_X": {
+        "method": "copy",
+        "composition": "REVERSE -> APPEND_X",
+        "seen": 0.87,
+        "unseen": null
+      },
+      "REVERSE -> ROTATE_LEFT": {
+        "method": "copy",
+        "composition": "REVERSE -> ROTATE_LEFT",
+        "seen": 0.85,
+        "unseen": null
+      },
+      "ROTATE_LEFT -> APPEND_X": {
+        "method": "copy",
+        "composition": "ROTATE_LEFT -> APPEND_X",
+        "seen": null,
+        "unseen": 0.39
+      },
+      "ROTATE_LEFT -> REVERSE": {
+        "method": "copy",
+        "composition": "ROTATE_LEFT -> REVERSE",
+        "seen": 0.86,
+        "unseen": null
+      }
     }
   },
   "primitive": {
@@ -228,6 +319,26 @@
         "method": "steps",
         "op": "ROTATE_LEFT",
         "accuracy": 0.94,
+        "n": 50
+      }
+    },
+    "copy": {
+      "APPEND_X": {
+        "method": "copy",
+        "op": "APPEND_X",
+        "accuracy": 0.82,
+        "n": 50
+      },
+      "REVERSE": {
+        "method": "copy",
+        "op": "REVERSE",
+        "accuracy": 0.84,
+        "n": 50
+      },
+      "ROTATE_LEFT": {
+        "method": "copy",
+        "op": "ROTATE_LEFT",
+        "accuracy": 0.86,
         "n": 50
       }
     }
@@ -281,6 +392,22 @@
           "correct": 0.4625,
           "step1_error": 0.0225
         }
+      }
+    },
+    "copy": {
+      "seen_test": {
+        "method": "copy",
+        "split": "seen_test",
+        "n": 400,
+        "final": 0.87,
+        "parse_failure": 0.0
+      },
+      "unseen_test": {
+        "method": "copy",
+        "split": "unseen_test",
+        "n": 400,
+        "final": 0.195,
+        "parse_failure": 0.0
       }
     }
   },
@@ -478,6 +605,84 @@
           }
         ]
       }
+    },
+    "copy": {
+      "oracle_control": {
+        "method": "copy",
+        "condition": "oracle_control",
+        "accuracy": 0.28,
+        "original_answer_rate": 0.28,
+        "output_changed_rate": null,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.28,
+            "changed_rate": null,
+            "original_answer_rate": 0.28
+          }
+        ]
+      },
+      "oracle_modified": {
+        "method": "copy",
+        "condition": "oracle_modified",
+        "accuracy": 0.04,
+        "original_answer_rate": 0.24,
+        "output_changed_rate": 0.61,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.04,
+            "changed_rate": 0.61,
+            "original_answer_rate": 0.24
+          }
+        ]
+      },
+      "state_only_control": {
+        "method": "copy",
+        "condition": "state_only_control",
+        "accuracy": 0.4,
+        "original_answer_rate": 0.4,
+        "output_changed_rate": null,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.4,
+            "changed_rate": null,
+            "original_answer_rate": 0.4
+          }
+        ]
+      },
+      "state_only_modified": {
+        "method": "copy",
+        "condition": "state_only_modified",
+        "accuracy": 0.32,
+        "original_answer_rate": 0.01,
+        "output_changed_rate": 0.93,
+        "seeds": [
+          42
+        ],
+        "per_seed": [
+          {
+            "seed": 42,
+            "n": 100,
+            "accuracy": 0.32,
+            "changed_rate": 0.93,
+            "original_answer_rate": 0.01
+          }
+        ]
+      }
     }
   },
   "cost": {
@@ -528,6 +733,100 @@
           "best_checkpoint": "checkpoint-1350"
         }
       ]
+    },
+    "copy": {
+      "method": "copy",
+      "seeds": [
+        42
+      ],
+      "mean_target_chars": 25.844444444444445,
+      "mean_target_tokens": 11.552777777777777,
+      "mean_generated_tokens_unseen": 11.9775,
+      "train_runtime_s": [
+        556.3475441932678
+      ],
+      "train_loss": [
+        0.0862997495908704
+      ],
+      "global_step": [
+        2250
+      ],
+      "best_checkpoint_info": [
+        {
+          "best_metric_eval_loss": 0.0727996900677681,
+          "best_checkpoint": "checkpoint-1125"
+        }
+      ]
+    }
+  },
+  "diagnostic": {
+    "direct": {
+      "reverse_plain": {
+        "n": 50,
+        "accuracy": 0.9
+      },
+      "reverse_with_x": {
+        "n": 50,
+        "accuracy": 0.04
+      },
+      "append_rotated": {
+        "n": 50,
+        "accuracy": 0.92
+      }
+    },
+    "steps": {
+      "reverse_plain": {
+        "n": 50,
+        "accuracy": 1.0
+      },
+      "reverse_with_x": {
+        "n": 50,
+        "accuracy": 0.16
+      },
+      "append_rotated": {
+        "n": 50,
+        "accuracy": 1.0
+      }
+    },
+    "copy": {
+      "reverse_plain": {
+        "n": 50,
+        "accuracy": 0.94
+      },
+      "reverse_with_x": {
+        "n": 50,
+        "accuracy": 0.1
+      },
+      "append_rotated": {
+        "n": 50,
+        "accuracy": 0.92
+      }
+    }
+  },
+  "steps_by_comp": {
+    "APPEND_X -> REVERSE": {
+      "n": 200,
+      "final": 0.01,
+      "step1": 0.98,
+      "final_given_step1": 0.01020408163265306,
+      "state_consistent": 0.01
+    },
+    "ROTATE_LEFT -> APPEND_X": {
+      "n": 200,
+      "final": 0.915,
+      "step1": 0.975,
+      "final_given_step1": 0.9384615384615385,
+      "state_consistent": 0.94
+    }
+  },
+  "intervention_by_comp": {
+    "APPEND_X -> REVERSE": {
+      "oracle_control": 0.0,
+      "oracle_modified": 0.06
+    },
+    "ROTATE_LEFT -> APPEND_X": {
+      "oracle_control": 0.98,
+      "oracle_modified": 0.78
     }
   },
   "paired_comparisons": [
@@ -537,8 +836,34 @@
       "b": "steps",
       "mean_diff": -0.06,
       "ci95": [
-        -0.06,
-        -0.06
+        -0.1,
+        -0.02
+      ],
+      "seeds": [
+        42
+      ]
+    },
+    {
+      "split": "seen_test",
+      "a": "direct",
+      "b": "copy",
+      "mean_diff": -0.0225,
+      "ci95": [
+        -0.0575,
+        0.0125
+      ],
+      "seeds": [
+        42
+      ]
+    },
+    {
+      "split": "seen_test",
+      "a": "steps",
+      "b": "copy",
+      "mean_diff": 0.0375,
+      "ci95": [
+        -0.0025,
+        0.0775
       ],
       "seeds": [
         42
@@ -550,8 +875,34 @@
       "b": "steps",
       "mean_diff": -0.2475,
       "ci95": [
-        -0.2475,
-        -0.2475
+        -0.29,
+        -0.2
+      ],
+      "seeds": [
+        42
+      ]
+    },
+    {
+      "split": "unseen_test",
+      "a": "direct",
+      "b": "copy",
+      "mean_diff": 0.02,
+      "ci95": [
+        -0.0175,
+        0.06
+      ],
+      "seeds": [
+        42
+      ]
+    },
+    {
+      "split": "unseen_test",
+      "a": "steps",
+      "b": "copy",
+      "mean_diff": 0.2675,
+      "ci95": [
+        0.2225,
+        0.3125
       ],
       "seeds": [
         42
@@ -563,8 +914,34 @@
       "b": "steps",
       "mean_diff": -0.06666666666666667,
       "ci95": [
-        -0.06666666666666667,
-        -0.06666666666666667
+        -0.12,
+        -0.02
+      ],
+      "seeds": [
+        42
+      ]
+    },
+    {
+      "split": "primitive_test",
+      "a": "direct",
+      "b": "copy",
+      "mean_diff": 0.05333333333333334,
+      "ci95": [
+        -0.006666666666666667,
+        0.11333333333333333
+      ],
+      "seeds": [
+        42
+      ]
+    },
+    {
+      "split": "primitive_test",
+      "a": "steps",
+      "b": "copy",
+      "mean_diff": 0.12,
+      "ci95": [
+        0.06666666666666667,
+        0.18
       ],
       "seeds": [
         42

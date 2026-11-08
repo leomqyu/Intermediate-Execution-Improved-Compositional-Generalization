@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Diagnostic condition & Direct & Steps & Copy \\
+\midrule
+REVERSE, a--f input & 90.0 & 100.0 & 94.0 \\
+REVERSE, input contains x & 4.0 & 16.0 & 10.0 \\
+APPEND\_X, rotated input & 92.0 & 100.0 & 92.0 \\
+\bottomrule
+\end{tabular}
+\caption{Supplementary diagnostic (\%): primitive transfer when the input domain changes. The main held-out composition APPEND\_X$\\to$REVERSE requires applying REVERSE to a string that contains x, which never happens in training.}
+\label{tab:diagnostic}
+\end{table}

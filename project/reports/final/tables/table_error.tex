@@ -1,14 +1,14 @@
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{lcccccc}
+\begin{tabular}{lccccccc}
 \toprule
-Split & Final & Step 1 & Final$|$S1 ok & State-cons. & S1 err. & Cont. err. \\
+Split & Final & Step 1 & Final$|$S1 ok & State-cons. & S1 err. & Cont. err. & Parse err. \\
 \midrule
-Seen & 90.8 & 96.0 & 94.5 & 94.8 & 4.0 & 5.2 \\
-Unseen & 46.2 & 97.8 & 47.3 & 47.5 & 2.2 & 51.5 \\
+Seen & 90.8 & 96.0 & 94.5 & 94.8 & 4.0 & 5.2 & 0.0 \\
+Unseen & 46.2 & 97.8 & 47.3 & 47.5 & 2.2 & 51.5 & 0.0 \\
 \bottomrule
 \end{tabular}
-\caption{Steps model error decomposition (\%). Final$|$S1 ok is final accuracy conditional on a correct first step; state-cons. is continuation accuracy when the second operation is applied to the model's own predicted first state. S1/Cont. err. are fractions of all two-step examples.}
+\caption{Steps model error decomposition (\%). Final$|$S1 ok is final accuracy conditional on a correct first step; state-cons. is continuation accuracy when the second operation is applied to the model's own predicted first state. S1/Cont./Parse err. are fractions of all two-step examples.}
 \label{tab:error}
 \end{table}

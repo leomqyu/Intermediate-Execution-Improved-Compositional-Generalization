@@ -12,3 +12,5 @@ project/outputs/logs/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+project/.cache/
+*.blg

@@ -1,0 +1,29 @@
+{
+  "oracle_control": {
+    "n": 100,
+    "accuracy": 0.28,
+    "parse_failure_rate": 0.01,
+    "mean_generated_tokens": 11.84
+  },
+  "oracle_modified": {
+    "n": 100,
+    "accuracy": 0.04,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 11.82,
+    "output_changed_rate": 0.61,
+    "moved_toward_modified_state_rate": 0.04,
+    "original_answer_rate": 0.24
+  },
+  "state_only_control": {
+    "n": 100,
+    "accuracy": 0.4,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 12.06
+  },
+  "state_only_modified": {
+    "n": 100,
+    "accuracy": 0.32,
+    "parse_failure_rate": 0.0,
+    "mean_generated_tokens": 12.41
+  }
+}

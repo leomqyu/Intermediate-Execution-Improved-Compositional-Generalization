@@ -5,3 +5,6 @@ accuracy,method,n,op
 0.98,steps,50,APPEND_X
 0.96,steps,50,REVERSE
 0.94,steps,50,ROTATE_LEFT
+0.82,copy,50,APPEND_X
+0.84,copy,50,REVERSE
+0.86,copy,50,ROTATE_LEFT

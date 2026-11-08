@@ -2,12 +2,21 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+# The cluster sets HF_HOME to a read-only shared path.  Fall back to a writable
+# repository-local cache when the configured cache is unusable.
+cache = ROOT / ".cache" / "hf_test"
+cache.mkdir(parents=True, exist_ok=True)
+os.environ["HF_HOME"] = str(cache)
+os.environ["HF_HUB_CACHE"] = str(cache / "hub")
+os.environ["HF_HUB_DISABLE_XET"] = "1"
 
 from src.model_utils import load_tokenizer  # noqa: E402
 from src.prompts import (  # noqa: E402

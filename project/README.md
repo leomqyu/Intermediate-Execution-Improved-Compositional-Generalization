@@ -122,8 +122,12 @@ srun --jobid=$JOB --overlap --ntasks=1 --cpus-per-task=8 \
 
 # 4. Rebuild the final report (tectonic is used because no system TeX is installed)
 cd project/reports/final
-/grp01/cs_yzyu/mqyu26/tmp/tectonic report.tex   # or pdflatex/latexmk if available
+tectonic report.tex        # or pdflatex/latexmk if available
 ```
+
+The course proposal limit (3 pages) does not apply to the final report.  We
+follow the ICLR 2027 submission limit of 9 pages for the main text; references
+and the AI use statement follow and the compiled PDF has 10 pages in total.
 
 Individual stages can also be run directly:
 
@@ -149,14 +153,42 @@ Individual stages can also be run directly:
 
 ## Results overview
 
-Filled from `project/outputs/metrics/summary.json` after the final run. See
-`project/reports/final/report.pdf` for the full analysis.
+From `project/outputs/metrics/summary.json` (seed 42; 95% bootstrap CIs are in
+the report tables):
 
 | Method | Seen Acc | Unseen Acc | Generalization Gap | Primitive Acc |
 |---|---:|---:|---:|---:|
-| Direct | TBD | TBD | TBD | TBD |
-| Steps | TBD | TBD | TBD | TBD |
-| Copy | TBD | TBD | TBD | TBD |
+| Direct | 84.8 | 21.5 | 63.3 | 89.3 |
+| Steps | 90.8 | 46.2 | 44.5 | 96.0 |
+| Copy | 87.0 | 19.5 | 67.5 | 84.0 |
+
+The unseen aggregate hides a strong composition effect.  On the clean held-out
+composition `ROTATE_LEFT -> APPEND_X`, Steps reaches 91.5% versus 43.0%
+(Direct) and 39.0% (Copy).  On `APPEND_X -> REVERSE`, all methods are near zero
+(1.0%, 0.0%, 0.0%): this composition requires applying `REVERSE` to a string
+containing `x`, which never occurs in training.  The supplementary diagnostic
+confirms the domain shift: `REVERSE` on ordinary `a`-`f` strings is solved at
+90-100%, but `REVERSE` on an `x`-containing string drops to 4-16%.  This is why
+the report concludes that intermediate supervision helps when the primitive
+invocation remains in distribution, but does not repair out-of-domain primitive
+application.
+
+The Steps model predicts the first intermediate state at 97.8% on held-out
+compositions; the remaining errors are continuation failures (51.5% of unseen
+two-step examples).  Perturbing the intermediate state changes its answer in
+97% of cases and leaves the original answer intact only 1% of the time, while
+Direct is much less sensitive in the same intervention.
+
+### Supplementary diagnostic
+
+```bash
+.venv/bin/python project/scripts/generate_diagnostic.py
+# inside the L40S allocation, for each method:
+.venv/bin/python project/scripts/evaluate.py --method steps --seed 42 --splits diagnostic
+```
+
+The diagnostic manifest is `project/data/diagnostic_manifest.json`.  It is an
+analysis set, not a replacement test set.
 
 ## Known limitations
 

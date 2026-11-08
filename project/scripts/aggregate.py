@@ -86,7 +86,7 @@ def main() -> None:
     figures.mkdir(parents=True, exist_ok=True)
     available = seed_dirs()
     summary = {"seeds": available, "main": {}, "per_composition": {}, "primitive": {},
-               "error_decomposition": {}, "intervention": {}, "cost": {}}
+               "error_decomposition": {}, "intervention": {}, "cost": {}, "diagnostic": {}, "steps_by_comp": {}, "intervention_by_comp": {}}
 
     # ---------- Main accuracy table ----------
     main_rows = []
@@ -205,6 +205,40 @@ def main() -> None:
             err_rows.append(row)
             summary["error_decomposition"].setdefault(method, {})[split] = row
 
+    # ---------- Steps model: decomposition by held-out composition ----------
+    if "steps" in args.methods:
+        seeds = available.get("steps", [])
+        if len(seeds) >= args.require_seeds:
+            for prog in ("APPEND_X -> REVERSE", "ROTATE_LEFT -> APPEND_X"):
+                rs = []
+                for seed in seeds:
+                    recs = load_jsonl(metrics / f"steps_seed{seed}_unseen_test_predictions.jsonl")
+                    rs.extend([r for r in recs if r["program_str"] == prog and len(r["program"]) == 2])
+                if not rs:
+                    continue
+                s1c = [r for r in rs if r["step1_ok"]]
+                summary["steps_by_comp"][prog] = {
+                    "n": len(rs),
+                    "final": float(np.mean([r["gold_final_ok"] for r in rs])),
+                    "step1": float(np.mean([r["step1_ok"] for r in rs])),
+                    "final_given_step1": float(np.mean([r["gold_final_ok"] for r in s1c])) if s1c else None,
+                    "state_consistent": float(np.mean([r["state_consistent_ok"] for r in rs
+                                                       if r["state_consistent_ok"] is not None])),
+                }
+            # intervention by composition for steps
+            int_by_comp = {}
+            for seed in seeds:
+                path = metrics / f"steps_seed{seed}_intervention_predictions.jsonl"
+                if not path.exists():
+                    continue
+                for r in load_jsonl(path):
+                    if r["condition"] not in ("oracle_control", "oracle_modified"):
+                        continue
+                    key = (r["program_str"], r["condition"])
+                    int_by_comp.setdefault(key, []).append(1.0 if r["correct"] else 0.0)
+            for (prog, cond), vals in int_by_comp.items():
+                summary["intervention_by_comp"].setdefault(prog, {})[cond] = float(np.mean(vals))
+
     # ---------- Intervention table ----------
     int_rows = []
     for method in args.methods:
@@ -254,6 +288,26 @@ def main() -> None:
                 }
                 int_rows.append(row)
                 summary["intervention"].setdefault(method, {})[cond] = row
+
+    # ---------- Diagnostic: primitive transfer to new input domain ----------
+    for method in args.methods:
+        seeds = available.get(method, [])
+        if len(seeds) < args.require_seeds:
+            continue
+        conds = {}
+        for seed in seeds:
+            path = metrics / f"{method}_seed{seed}_diagnostic_predictions.jsonl"
+            if not path.exists():
+                continue
+            recs = load_jsonl(path)
+            for cond in ("reverse_plain", "reverse_with_x", "append_rotated"):
+                sub = [r for r in recs if cond in r["id"]]
+                if sub:
+                    conds.setdefault(cond, []).extend([1.0 if r["gold_final_ok"] else 0.0 for r in sub])
+        for cond, vals in conds.items():
+            summary["diagnostic"].setdefault(method, {})[cond] = {
+                "n": len(vals), "accuracy": float(np.mean(vals))
+            }
 
     # ---------- Cost accounting ----------
     cost_rows = []
@@ -322,8 +376,11 @@ def main() -> None:
                 for _ in range(2000):
                     vals = []
                     for d in diffs:
-                        vals.append(sum(d)
-                                    / len(d))
+                        n_d = len(d)
+                        s = 0
+                        for _ in range(n_d):
+                            s += d[rng.randrange(n_d)]
+                        vals.append(s / n_d)
                     boots.append(float(np.mean(vals)))
                 boots.sort()
                 paired.append({
@@ -462,6 +519,11 @@ def write_numbers_tex(summary, path: Path):
         for op, short in (("REVERSE", "Rev"), ("APPEND_X", "App"), ("ROTATE_LEFT", "Rot")):
             if op in prim:
                 lines.append(f"\\newcommand{{\\{capname}Prim{short}}}{{{_pct(prim[op]['accuracy'])}}}")
+        diag = summary.get("diagnostic", {}).get(method, {})
+        for cond, short in (("reverse_plain", "RevPlain"), ("reverse_with_x", "RevX"),
+                            ("append_rotated", "AppRot")):
+            if cond in diag:
+                lines.append(f"\\newcommand{{\\{capname}{short}}}{{{_pct(diag[cond]['accuracy'])}}}")
     for split, short in (("seen_test", "Seen"), ("unseen_test", "Unseen")):
         for method, capname in cap.items():
             err = summary["error_decomposition"].get(method, {}).get(split)
@@ -485,12 +547,31 @@ def write_numbers_tex(summary, path: Path):
                 if "output_changed_rate" in ints[cond] and ints[cond]["output_changed_rate"] is not None:
                     lines.append(f"\\newcommand{{\\{capname}{names}Changed}}{{{_pct(ints[cond]['output_changed_rate'])}}}")
                 lines.append(f"\\newcommand{{\\{capname}{names}Orig}}{{{_pct(ints[cond]['original_answer_rate'])}}}")
+    for method, capname in cap.items():
+        for prog, short in (("APPEND_X -> REVERSE", "AR"), ("ROTATE_LEFT -> APPEND_X", "RLA")):
+            row = summary.get("per_composition", {}).get(method, {}).get(prog)
+            if row and row.get("unseen") is not None:
+                lines.append(f"\\newcommand{{\\{capname}{short}}}{{{_pct(row['unseen'])}}}")
+    for prog, short in (("APPEND_X -> REVERSE", "AR"), ("ROTATE_LEFT -> APPEND_X", "RLA")):
+        e = summary.get("steps_by_comp", {}).get(prog)
+        if e:
+            lines.append(f"\\newcommand{{\\Steps{short}Final}}{{{_pct(e['final'])}}}")
+            lines.append(f"\\newcommand{{\\Steps{short}StepOne}}{{{_pct(e['step1'])}}}")
+            lines.append(f"\\newcommand{{\\Steps{short}FinalGiven}}{{{_pct(e['final_given_step1'])}}}")
+            lines.append(f"\\newcommand{{\\Steps{short}Cont}}{{{_pct(e['state_consistent'])}}}")
+        ic = summary.get("intervention_by_comp", {}).get(prog, {})
+        if ic:
+            lines.append(f"\\newcommand{{\\Steps{short}OracleCtrl}}{{{_pct(ic.get('oracle_control'))}}}")
+            lines.append(f"\\newcommand{{\\Steps{short}OracleMod}}{{{_pct(ic.get('oracle_modified'))}}}")
     for p in summary["paired_comparisons"]:
         a, b = p["a"].capitalize(), p["b"].capitalize()
         short = {"seen_test": "Seen", "unseen_test": "Unseen", "primitive_test": "Prim"}[p["split"]]
         lo, hi = p["ci95"]
         lines.append(
             f"\\newcommand{{\\Diff{a}{b}{short}}}{{{100*p['mean_diff']:+.1f} [{100*lo:+.1f}, {100*hi:+.1f}]}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\Gain{a}{b}{short}}}{{{-100*p['mean_diff']:+.1f} [{-100*hi:+.1f}, {-100*lo:+.1f}]}}"
         )
     path.write_text("\n".join(lines) + "\n")
     print("wrote", path)
@@ -515,9 +596,14 @@ def write_tables_tex(summary, outdir: Path):
     lines = [r"\begin{table}[t]", r"\centering", r"\small",
              r"\begin{tabular}{lcccc}", r"\toprule",
              r"Method & Seen acc. & Unseen acc. & Gen. gap & Primitive acc. \\", r"\midrule"]
+    def ci(m, split):
+        info = summary["main"][m]
+        d = info["details"][split]
+        lo, hi = d["bootstrap_ci_per_seed"][0]
+        return f"{_cell(d['mean_accuracy'])} [{100*lo:.1f}, {100*hi:.1f}]"
     for m in methods:
         info = summary["main"][m]
-        lines.append(f"{cap[m]} & {_cell(info['seen_acc'])} & {_cell(info['unseen_acc'])} & "
+        lines.append(f"{cap[m]} & {ci(m, 'seen_test')} & {ci(m, 'unseen_test')} & "
                      f"{_cell(info['generalization_gap'])} & {_cell(info['primitive_acc'])} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}",
               r"\caption{Exact-match accuracy (\%) on unseen compositional generalization. "
@@ -559,8 +645,8 @@ def write_tables_tex(summary, outdir: Path):
     # Error decomposition for Steps.
     if "steps" in summary["error_decomposition"]:
         lines = [r"\begin{table}[t]", r"\centering", r"\small",
-                 r"\begin{tabular}{lcccccc}", r"\toprule",
-                 r"Split & Final & Step 1 & Final$|$S1 ok & State-cons. & S1 err. & Cont. err. \\",
+                 r"\begin{tabular}{lccccccc}", r"\toprule",
+                 r"Split & Final & Step 1 & Final$|$S1 ok & State-cons. & S1 err. & Cont. err. & Parse err. \\",
                  r"\midrule"]
         for split, name in (("seen_test", "Seen"), ("unseen_test", "Unseen")):
             e = summary["error_decomposition"]["steps"].get(split)
@@ -571,12 +657,13 @@ def write_tables_tex(summary, outdir: Path):
                 f"{_cell(e['final_given_step1_correct'])} & "
                 f"{_cell(e['state_consistent_continuation_accuracy'])} & "
                 f"{_cell(e['taxonomy'].get('step1_error', 0))} & "
-                f"{_cell(e['taxonomy'].get('continuation_error', 0))} \\\\"
+                f"{_cell(e['taxonomy'].get('continuation_error', 0))} & "
+                f"{_cell(e['taxonomy'].get('parse_failure', 0))} \\\\"
             )
         lines += [r"\bottomrule", r"\end{tabular}",
                   r"\caption{Steps model error decomposition (\%). Final$|$S1 ok is final accuracy "
                   r"conditional on a correct first step; state-cons. is continuation accuracy when the "
-                  r"second operation is applied to the model's own predicted first state. S1/Cont. err. are "
+                  r"second operation is applied to the model's own predicted first state. S1/Cont./Parse err. are "
                   r"fractions of all two-step examples.}",
                   r"\label{tab:error}", r"\end{table}"]
         (outdir / "table_error.tex").write_text("\n".join(lines) + "\n")
@@ -608,6 +695,48 @@ def write_tables_tex(summary, outdir: Path):
                   r"unperturbed control. Entries are omitted when a condition does not apply.}",
                   r"\label{tab:intervention}", r"\end{table}"]
         (outdir / "table_intervention.tex").write_text("\n".join(lines) + "\n")
+
+    # Steps by-composition decomposition table.
+    if summary.get("steps_by_comp"):
+        lines = [r"\begin{table}[t]", r"\centering", r"\small",
+                 r"\begin{tabular}{lccccc}", r"\toprule",
+                 r"Held-out composition & Final & Step 1 & Final$|$S1 & State-cons. & Oracle mod. \\",
+                 r"\midrule"]
+        for prog, short in (("APPEND_X -> REVERSE", "AR"), ("ROTATE_LEFT -> APPEND_X", "RLA")):
+            e = summary["steps_by_comp"].get(prog)
+            if not e:
+                continue
+            mod = summary.get("intervention_by_comp", {}).get(prog, {}).get("oracle_modified")
+            lines.append(f"{_tex_comp(prog)} & {_cell(e['final'])} & {_cell(e['step1'])} & "
+                         f"{_cell(e['final_given_step1'])} & {_cell(e['state_consistent'])} & "
+                         f"{_cell(mod)} \\\\")
+        lines += [r"\bottomrule", r"\end{tabular}",
+                  r"\caption{Steps model decomposition by held-out composition (\%). Oracle mod.~is "
+                  r"state-consistent accuracy when the oracle first state is perturbed.}",
+                  r"\label{tab:stepscomp}", r"\end{table}"]
+        (outdir / "table_steps_by_comp.tex").write_text("\n".join(lines) + "\n")
+
+    # Diagnostic table.
+    if summary.get("diagnostic"):
+        dm = [m for m in methods if m in summary["diagnostic"]]
+        dconds = [("reverse_plain", "REVERSE, a--f input"),
+                  ("reverse_with_x", "REVERSE, input contains x"),
+                  ("append_rotated", "APPEND\\_X, rotated input")]
+        lines = [r"\begin{table}[t]", r"\centering", r"\small",
+                 r"\begin{tabular}{l" + "c" * len(dm) + "}", r"\toprule",
+                 "Diagnostic condition & " + " & ".join(cap[m] for m in dm) + r" \\", r"\midrule"]
+        for key, label in dconds:
+            vals = []
+            for m in dm:
+                e = summary["diagnostic"][m].get(key)
+                vals.append(_cell(e["accuracy"]) if e else "--")
+            lines.append(f"{label} & " + " & ".join(vals) + r" \\")
+        lines += [r"\bottomrule", r"\end{tabular}",
+                  r"\caption{Supplementary diagnostic (\%): primitive transfer when the input domain changes. "
+                  r"The main held-out composition APPEND\_X$\\to$REVERSE requires applying REVERSE to a string "
+                  r"that contains x, which never happens in training.}",
+                  r"\label{tab:diagnostic}", r"\end{table}"]
+        (outdir / "table_diagnostic.tex").write_text("\n".join(lines) + "\n")
 
     # Cost table.
     lines = [r"\begin{table}[t]", r"\centering", r"\small",

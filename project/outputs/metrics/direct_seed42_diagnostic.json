@@ -1,0 +1,22 @@
+{
+  "method": "direct",
+  "split": "diagnostic",
+  "n": 150,
+  "final_accuracy": 0.62,
+  "parse_failure_rate": 0.0,
+  "mean_generated_tokens": 6.173333333333333,
+  "mean_output_chars": 13.92,
+  "per_program": {
+    "APPEND_X": {
+      "n": 50,
+      "accuracy": 0.92
+    },
+    "REVERSE": {
+      "n": 100,
+      "accuracy": 0.47
+    }
+  },
+  "format_counts": {
+    "answer": 150
+  }
+}

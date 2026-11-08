@@ -1,0 +1,29 @@
+{
+  "method": "steps",
+  "split": "diagnostic",
+  "n": 150,
+  "final_accuracy": 0.72,
+  "parse_failure_rate": 0.0,
+  "mean_generated_tokens": 6.073333333333333,
+  "mean_output_chars": 13.866666666666667,
+  "per_program": {
+    "APPEND_X": {
+      "n": 50,
+      "accuracy": 1.0
+    },
+    "REVERSE": {
+      "n": 100,
+      "accuracy": 0.58
+    }
+  },
+  "primitive_on_two_step_split": {
+    "REVERSE": {
+      "n": 100,
+      "accuracy": 0.58
+    },
+    "APPEND_X": {
+      "n": 50,
+      "accuracy": 1.0
+    }
+  }
+}
