@@ -1,0 +1,200 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{amsmath,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\definecolor{navy}{HTML}{17334D}
+\definecolor{teal}{HTML}{007F80}
+\definecolor{amber}{HTML}{B05D20}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{pale}{HTML}{EEF5F5}
+\setbeamercolor{normal text}{fg=navy,bg=white}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=navy,bg=pale}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{footline}{\hbox{\begin{beamercolorbox}[wd=.86\paperwidth,ht=3ex,dp=1.3ex,leftskip=8mm]{normal text}\scriptsize DATA8014\hspace{1em}\textcolor{muted}{\insertsectionhead}\end{beamercolorbox}\begin{beamercolorbox}[wd=.14\paperwidth,ht=3ex,dp=1.3ex,rightskip=8mm plus1fil]{normal text}\hfill\scriptsize\insertframenumber\end{beamercolorbox}}}
+\newcommand{\str}[1]{\texttt{#1}}
+\newcommand{\seen}{\textcolor{teal}{\textbf{Seen}}}
+\newcommand{\held}{\textcolor{amber}{\textbf{Held out}}}
+\newcommand{\mutedtext}[1]{\textcolor{muted}{#1}}
+\newcommand{\refitem}[3]{\par\textbf{#1} (#2). #3\par\vspace{0.48em}}
+
+\title{Do Intermediate Execution Steps Improve Compositional Generalization?}
+\subtitle{A Controlled Permutation Study}
+\author{Wei Dai \quad Yanru Song \quad Muquan Yu}
+\institute{DATA8014 Course Project}
+\date{}
+
+\begin{document}
+\begin{frame}[plain]
+  \vspace{0.7cm}
+  {\small\bfseries\textcolor{teal}{DATA8014 / COURSE PROJECT}\par}
+  \vspace{0.35cm}
+  {\LARGE\bfseries\inserttitle\par}
+  \vspace{0.25cm}
+  {\large\textcolor{muted}{\insertsubtitle}\par}
+  \vfill
+  {\normalsize\insertauthor\par}
+  \vspace{0.5cm}
+  {\small\textcolor{muted}{Introduction \& Related Work\quad / \quad Method\quad / \quad Experiments}\par}
+\end{frame}
+
+\section{Introduction \& Related Work}
+% Replace this frame with the introduction and related-work slides.
+\begin{frame}{Introduction \& Related Work}
+  \centering\mutedtext{Reserved for the introduction and related-work presenter.}
+\end{frame}
+
+\section{Method}
+% Method 1/4
+\begin{frame}{A minimal task for compositional generalization}
+  \textbf{Task:} Given a string $s$ and an ordered program $(o_1,o_2)$, predict $y=o_2(o_1(s))$.
+  \vspace{0.18cm}
+  \begin{center}
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lll}
+    \toprule
+    Primitive & Operation & Example on \str{abcde} \\
+    \midrule
+    $R$ & Reverse & \str{edcba} \\
+    $L$ & Rotate left & \str{bcdea} \\
+    $S$ & Swap first two & \str{bacde} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.1cm}
+  \begin{block}{Example: reverse $\rightarrow$ swap first two}
+    \centering
+    \(\underbrace{\str{abcde}}_{s}\ \xrightarrow{R}\ \underbrace{\textcolor{teal}{\str{edcba}}}_{s_1}\ \xrightarrow{S}\ \underbrace{\str{decba}}_{y}\)
+  \end{block}
+  \small Each primitive is a permutation: no new characters, no change in length.
+\end{frame}
+
+% Method 2/4
+\begin{frame}{Isolating unseen operation orders}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Composition split}\par\smallskip
+      {\small\mutedtext{Rows: first operation; columns: second.}}\par\medskip
+      \centering
+      \setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.35}
+      \small
+      \begin{tabular}{c|ccc}
+      $o_1\backslash o_2$ & $R$ & $L$ & $S$ \\ \hline
+      $R$ & -- & \seen & \seen \\
+      $L$ & \seen & -- & \held \\
+      $S$ & \held & \seen & -- \\
+      \end{tabular}\par\medskip
+      \raggedright
+      All three primitives also appear individually in training.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Data controls}\par\smallskip
+      \begin{itemize}
+        \item Strings of 4--6 distinct characters from $\{a,\ldots,f\}$.
+        \item Disjoint raw inputs across splits; matched length distributions.
+        \item Filter out cases where shortcuts or reversed order give the same answer.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+  \begin{block}{Dataset sizes}
+    \centering\small Train: 3,600\quad Validation: 360\quad Seen test: 400\quad Unseen test: 400
+  \end{block}
+\end{frame}
+
+% Method 3/4
+\begin{frame}{Three matched supervision schemes}
+  \textbf{Shared prompt}\quad \str{Input: abcde}\quad \str{Operations: R -> S}\par
+  {\small\mutedtext{R and S are abbreviated here; the actual prompts use full operation names.}}\par\medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Direct}
+        \str{Answer: decba}\par\vspace{1.4em}
+        \small Final answer only.
+      \end{block}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \setbeamercolor{block title}{fg=white,bg=teal}
+      \begin{block}{Steps}
+        \str{Step 1: \textcolor{teal}{edcba}}\par
+        \str{Answer: decba}\par\smallskip
+        \small Correct intermediate state.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Copy Control}
+        \str{Copy: abcde}\par
+        \str{Answer: decba}\par\smallskip
+        \small Extra text, no execution state.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.2cm}
+  \textbf{Controlled fine-tuning}\par\smallskip
+  \small Qwen2.5-0.5B-Instruct + LoRA ($r=8$, $\alpha=16$); same data, optimizer and 10 epochs; effective batch size 16; learning rate $2\times10^{-4}$. Loss only on assistant targets.
+  \vfill
+  \textcolor{teal}{\textbf{Key contrast:}} Steps vs. Copy tests intermediate information, not merely longer targets.
+\end{frame}
+
+% Method 4/4
+\begin{frame}{Does the model use its intermediate state?}
+  \textbf{Intervention:} Keep the original prompt fixed and change only the state in the assistant prefix.
+  \vspace{0.1cm}
+  \begin{center}
+    \small Held-out program: \str{abcde}, swap first two $\rightarrow$ reverse\par\medskip
+    \renewcommand{\arraystretch}{1.28}\setlength{\tabcolsep}{8pt}
+    \begin{tabular}{lll}
+    \toprule
+    Condition & Supplied assistant prefix & State-consistent answer \\
+    \midrule
+    Control & \str{Step 1: bacde; Answer:} & \str{edcab} \\
+    Modified & \str{Step 1: bac\textcolor{amber}{ed}; Answer:} & \str{decab} \\
+    \bottomrule
+    \end{tabular}\par\smallskip
+    \mutedtext{Swap the last two characters; preserve the input domain.}
+  \end{center}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Execution diagnostics}\par\smallskip
+      \small Final and first-step exact match; final accuracy given a correct step; $\hat y=o_2(\hat s_1)$.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Intervention metrics}\par\smallskip
+      \small Output changed rate; state-consistent accuracy. Test oracle, self-generated and state-only conditions.
+    \end{column}
+  \end{columns}
+  \vfill
+  \small\textcolor{teal}{\textbf{Interpretation:}} Correct continuation from a modified state supports textual state use, not proof of a neural mechanism.
+\end{frame}
+
+\section{Experiments}
+% Replace this frame with the experiment and result slides.
+\begin{frame}{Experiments \& Results}
+  \centering\mutedtext{Reserved for the experiment presenter.}
+\end{frame}
+
+\section{References}
+\begin{frame}{References}
+  \fontsize{9}{11}\selectfont
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \refitem{Lake and Baroni}{2018}{Generalization without Systematicity: On the Compositional Skills of Sequence-to-Sequence Recurrent Networks. ICML.}
+      \refitem{Hupkes et al.}{2020}{Compositionality Decomposed: How do Neural Networks Generalise? JAIR.}
+      \refitem{Yao et al.}{2026}{Compositional Generalization from Learned Skills via CoT Training: A Theoretical and Structural Analysis for Reasoning. ICLR.}
+      \refitem{Kong et al.}{2026}{From Reasoning Traces to Reusable Modules: Understanding Compositional Generalization in Language Model Reasoning. ICML.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \refitem{Lanham et al.}{2023}{Measuring Faithfulness in Chain-of-Thought Reasoning. arXiv:2307.13702.}
+      \refitem{Chen et al.}{2025}{Reasoning Models Don't Always Say What They Think. arXiv:2505.05410.}
+      \refitem{Hu et al.}{2022}{LoRA: Low-Rank Adaptation of Large Language Models. ICLR.}
+      \refitem{Yang et al.}{2024}{Qwen2.5 Technical Report. arXiv:2412.15115.}
+    \end{column}
+  \end{columns}
+  \vfill
+  \mutedtext{Source: final project report bibliography.}
+\end{frame}
+\end{document}
