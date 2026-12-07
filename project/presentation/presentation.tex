@@ -167,9 +167,107 @@
 \end{frame}
 
 \section{Experiments}
-% Replace this frame with the experiment and result slides.
-\begin{frame}{Experiments \& Results}
-  \centering\mutedtext{Reserved for the experiment presenter.}
+% One point of bar width per percentage point on a common 0--100 scale.
+\newcommand{\accuracybar}[2]{%
+  \makebox[100pt][l]{\rlap{\textcolor{pale}{\rule{100pt}{0.65em}}}%
+    \textcolor{#1}{\rule{#2pt}{0.65em}}}%
+  \hspace{0.45em}\makebox[3em][r]{#2\%}}
+
+% Experiments 1/4. Final report, Table 2 and Section 4.2.
+\begin{frame}{Steps reaches 85\% on held-out compositions}
+  Final-answer exact match on 400 seen and 400 held-out examples.
+  \begin{center}
+    \small
+    \setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      Training target & \seen & \held \\
+      \midrule
+      Direct & \accuracybar{teal}{84.2} & \accuracybar{amber}{0.2} \\
+      \textbf{Steps} & \accuracybar{teal}{88.5} & \accuracybar{amber}{85.0} \\
+      Copy Control & \accuracybar{teal}{79.0} & \accuracybar{amber}{0.2} \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{block}{How much does the intermediate state help?}
+    Steps gains \textbf{84.8 percentage points} over Direct on held-out orders
+    (95\% paired bootstrap interval of 81.2 to 88.2 points).
+  \end{block}
+  {\small\mutedtext{Each model used one training seed. The interval measures variation across test examples.}}
+\end{frame}
+
+% Experiments 2/4. Final report, Tables 2--4 and Section 4.5.
+\begin{frame}{The gain holds for both unseen orders}
+  \begin{center}
+    \setlength{\tabcolsep}{8pt}\renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      Test condition & Direct & \textbf{Steps} & Copy Control \\
+      \midrule
+      Swap first two, then reverse      & 0.0\% & \textbf{86.5\%} & 0.0\% \\
+      Rotate left, then swap first two  & 0.5\% & \textbf{83.5\%} & 0.5\% \\
+      \midrule
+      Single operation                 & 76.0\% & 94.7\% & 74.0\% \\
+      \bottomrule
+    \end{tabular}\par\smallskip
+    {\small\mutedtext{Exact match on 200 examples per held-out order and 150 single-operation examples.}}
+  \end{center}
+  \begin{block}{Does a longer target explain the gain?}
+    Copy and Steps have similar target lengths (11.24 and 11.96 tokens on average).
+    Copy still solves at most one example per held-out order.
+  \end{block}
+  {\small\mutedtext{Direct averages 5.62 target tokens. All three models trained in 543--548 seconds on an L40S.}}
+\end{frame}
+
+% Experiments 3/4. Final report, Table 5 and Figure 3.
+\begin{frame}{Where do the 60 wrong answers come from?}
+  Counts for the Steps model on the 400 held-out examples.
+  \begin{center}
+    \setlength{\tabcolsep}{10pt}\renewcommand{\arraystretch}{1.22}
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      Generated first step & Final correct & Final wrong & Total \\
+      \midrule
+      Correct & 338 & \textcolor{amber}{\textbf{32}} & 370 \\
+      Wrong   &   2 & \textcolor{amber}{\textbf{28}} &  30 \\
+      \midrule
+      Total   & 340 & 60 & 400 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Steps gets the first step right in \textbf{92.5\%} of cases (370/400).
+      From a correct first step, it gets the final answer right \textbf{91.4\%} of the time (338/370).
+    \item Across all 400 cases, \textbf{91.0\%} of final answers match the second
+      operation applied to the model's own first step.
+  \end{itemize}
+\end{frame}
+
+% Experiments 4/4. Final report, Table 6 and Section 4.4.
+\begin{frame}{Steps follows 92 of 100 edits to its own first step}
+  On 100 held-out examples, swap the last two characters of the supplied state.
+  A continuation is correct if it applies the second operation to that state.
+  \begin{center}
+    \small
+    \setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.13}
+    \begin{tabular}{@{}llrrr@{}}
+      \toprule
+      & & \multicolumn{2}{c}{Correct continuation} & \multicolumn{1}{c}{Answer changed} \\
+      \cmidrule(lr){3-4}
+      Model & Supplied state & Before edit & After edit & after edit \\
+      \midrule
+      Steps & Oracle         & 94\% & \textcolor{teal}{\textbf{92\%}} & 99\% \\
+      Steps & Self-generated & 90\% & \textcolor{teal}{\textbf{92\%}} & 99\% \\
+      Steps & Oracle, no history & 72\% & 67\% & 97\% \\
+      \midrule
+      Direct & Oracle        & 2\% & 1\% & 88\% \\
+      Copy Control & Oracle  & 1\% & 2\% & 78\% \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \small Direct and Copy often change their answers, yet rarely give the continuation
+  the edit predicts. Steps usually applies the second operation to the edited state,
+  even when it wrote the first step itself.
 \end{frame}
 
 \section{References}
