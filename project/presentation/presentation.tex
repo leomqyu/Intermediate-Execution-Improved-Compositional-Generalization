@@ -21,6 +21,11 @@
 \newcommand{\held}{\textcolor{amber}{\textbf{Held out}}}
 \newcommand{\mutedtext}[1]{\textcolor{muted}{#1}}
 \newcommand{\refitem}[3]{\par\textbf{#1} (#2). #3\par\vspace{0.48em}}
+% One point of bar width per percentage point on a common 0--100 scale.
+\newcommand{\accuracybar}[2]{%
+  \makebox[100pt][l]{\rlap{\textcolor{pale}{\rule{100pt}{0.65em}}}%
+    \textcolor{#1}{\rule{#2pt}{0.65em}}}%
+  \hspace{0.45em}\makebox[3em][r]{#2\%}}
 
 \title{Do Intermediate Execution Steps Improve Compositional Generalization?}
 \author{Wei Dai \quad Yanru Song \quad Muquan Yu}
@@ -167,12 +172,6 @@
 \end{frame}
 
 \section{Experiments}
-% One point of bar width per percentage point on a common 0--100 scale.
-\newcommand{\accuracybar}[2]{%
-  \makebox[100pt][l]{\rlap{\textcolor{pale}{\rule{100pt}{0.65em}}}%
-    \textcolor{#1}{\rule{#2pt}{0.65em}}}%
-  \hspace{0.45em}\makebox[3em][r]{#2\%}}
-
 % Experiments 1/4. Final report, Table 2 and Section 4.2.
 \begin{frame}{Steps reaches 85\% on held-out compositions}
   Final-answer exact match on 400 seen and 400 held-out examples.
@@ -190,10 +189,10 @@
     \end{tabular}
   \end{center}
   \begin{block}{How much does the intermediate state help?}
-    Steps gains \textbf{84.8 percentage points} over Direct on held-out orders
-    (95\% paired bootstrap interval of 81.2 to 88.2 points).
+    Steps gains \textbf{84.8 percentage points} over both Direct and Copy on held-out orders
+    (95\% paired bootstrap interval: 81.2 to 88.2 vs.\ Direct; 81.2 to 88.0 vs.\ Copy).
   \end{block}
-  {\small\mutedtext{Each model used one training seed. The interval measures variation across test examples.}}
+  {\small\mutedtext{Each model used one training seed. Intervals measure variation across test examples.}}
 \end{frame}
 
 % Experiments 2/4. Final report, Tables 2--4 and Section 4.5.
@@ -207,7 +206,7 @@
       Swap first two, then reverse      & 0.0\% & \textbf{86.5\%} & 0.0\% \\
       Rotate left, then swap first two  & 0.5\% & \textbf{83.5\%} & 0.5\% \\
       \midrule
-      Single operation                 & 76.0\% & 94.7\% & 74.0\% \\
+      Single-operation primitives       & 76.0\% & 94.7\% & 74.0\% \\
       \bottomrule
     \end{tabular}\par\smallskip
     {\small\mutedtext{Exact match on 200 examples per held-out order and 150 single-operation examples.}}
@@ -223,7 +222,7 @@
 \begin{frame}{Where do the 60 wrong answers come from?}
   Counts for the Steps model on the 400 held-out examples.
   \begin{center}
-    \setlength{\tabcolsep}{10pt}\renewcommand{\arraystretch}{1.22}
+    \setlength{\tabcolsep}{10pt}\renewcommand{\arraystretch}{1.18}
     \begin{tabular}{@{}lrrr@{}}
       \toprule
       Generated first step & Final correct & Final wrong & Total \\
@@ -235,11 +234,14 @@
       \bottomrule
     \end{tabular}
   \end{center}
+  \small
   \begin{itemize}
-    \item Steps gets the first step right in \textbf{92.5\%} of cases (370/400).
-      From a correct first step, it gets the final answer right \textbf{91.4\%} of the time (338/370).
+    \item Errors split roughly evenly: \textbf{32 continuation errors} (8.0\%) and
+      \textbf{28 first-step errors} (7.0\%), with \textbf{0} parsing failures.
+    \item Steps gets the first step right in \textbf{92.5\%} of cases (370/400), and
+      finishes correctly \textbf{91.4\%} of the time given a right first step (338/370).
     \item Across all 400 cases, \textbf{91.0\%} of final answers match the second
-      operation applied to the model's own first step.
+      operation applied to the model's own predicted first step.
   \end{itemize}
 \end{frame}
 
@@ -249,7 +251,7 @@
   A continuation is correct if it applies the second operation to that state.
   \begin{center}
     \small
-    \setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.13}
+    \setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.12}
     \begin{tabular}{@{}llrrr@{}}
       \toprule
       & & \multicolumn{2}{c}{Correct continuation} & \multicolumn{1}{c}{Answer changed} \\
@@ -258,7 +260,7 @@
       \midrule
       Steps & Oracle         & 94\% & \textcolor{teal}{\textbf{92\%}} & 99\% \\
       Steps & Self-generated & 90\% & \textcolor{teal}{\textbf{92\%}} & 99\% \\
-      Steps & Oracle, no history & 72\% & 67\% & 97\% \\
+      Steps & State-only (no history) & 72\% & 67\% & 97\% \\
       \midrule
       Direct & Oracle        & 2\% & 1\% & 88\% \\
       Copy Control & Oracle  & 1\% & 2\% & 78\% \\
@@ -267,7 +269,37 @@
   \end{center}
   \small Direct and Copy often change their answers, yet rarely give the continuation
   the edit predicts. Steps usually applies the second operation to the edited state,
-  even when it wrote the first step itself.
+  even when it wrote the first step itself.\par\smallskip
+  {\footnotesize\mutedtext{On the 96/100 cases with a correct self-generated step 1: 93.8\% before edit vs.\ 92.7\% after edit.}}
+\end{frame}
+
+\section{Conclusion}
+\begin{frame}{Takeaways and limitations}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \setbeamercolor{block title}{fg=white,bg=teal}
+      \begin{block}{Key takeaways}
+        \small
+        \begin{itemize}
+          \item \textbf{Large generalization gain:} Steps reaches \textbf{85.0\%} on unseen orders vs.\ \textbf{0.2\%} for Direct and Copy.
+          \item \textbf{Not a length effect:} Copy matches target length yet fails on both held-out orders.
+          \item \textbf{Textual state use:} Steps follows \textbf{92\%} of state edits (oracle and self-generated); remaining errors split evenly between step~1 and continuation.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Limitations \& scope}
+        \small
+        \begin{itemize}
+          \item One small model (\texttt{Qwen2.5-0.5B-Instruct}) and one training seed (CIs reflect test-set variance).
+          \item Synthetic two-step permutation task; Copy matches length only approximately.
+          \item Prefix edits test textual input--output sensitivity, not internal neural causality.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vfill
+  \centering\small\textcolor{teal}{\textbf{Next steps:}} multi-seed runs, larger models, deeper compositions, and representation-level probing.
 \end{frame}
 
 \section{References}
