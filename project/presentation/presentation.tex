@@ -42,12 +42,72 @@
   {\normalsize\insertauthor\par}
 \end{frame}
 
-\section{Introduction \& Related Work}
-% Replace this frame with the introduction and related-work slides.
-\begin{frame}{Introduction \& Related Work}
-  \centering\mutedtext{Reserved for the introduction and related-work presenter.}
+\section{Introduction}
+
+\begin{frame}{Can a model put familiar skills together?}
+  \large Suppose a model already knows two commands.
+
+  \vspace{0.55cm}
+  \begin{center}
+    \str{jump twice}\qquad \str{turn left}
+    \par\medskip
+    \textcolor{teal}{\str{jump twice, then turn left}}
+  \end{center}
+
+  \vfill
+  \normalsize \textbf{Compositional generalization} means using familiar skills
+  in a combination the model has never seen.
 \end{frame}
 
+\begin{frame}{What can an intermediate step tell us?}
+  \begin{center}
+    \Large
+    \(
+      3\times(4+2)
+      \;\longrightarrow\;
+      \textcolor{teal}{3\times 6}
+      \;\longrightarrow\;
+      18
+    \)
+    \par\smallskip
+    \normalsize\mutedtext{The middle expression shows what happened before the answer.}
+  \end{center}
+
+  \vspace{0.55cm}
+  When we teach a model the intermediate step, can it reuse that skill in a
+  combination it has never practiced?
+\end{frame}
+
+\section{Related Work}
+
+\begin{frame}{How earlier studies test skill reuse}
+  \begin{itemize}
+    \setlength{\itemsep}{1.45em}
+    \item \textbf{SCAN and PCFG SET.}
+    Both test generalization to new combinations of familiar components. SCAN,
+    for example, maps navigation commands to action sequences.\par
+    {\footnotesize\mutedtext{Lake and Baroni (2018), Hupkes et al. (2020)}}
+
+    \item \textbf{Training on reasoning steps.}
+    Later work asks when reasoning traces help models recombine learned skills.\par
+    {\footnotesize\mutedtext{Yao et al. (2026), Kong et al. (2026)}}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Can we trust the steps a model writes?}
+  \large A model can give a plausible explanation and still omit a clue that
+  influenced its answer.
+
+  \smallskip
+  {\footnotesize\mutedtext{Lanham et al. (2023), Chen et al. (2025)}}
+
+  \vspace{0.75cm}
+  \normalsize This is the question of \textbf{faithfulness}: how well does a
+  written explanation reflect what influenced the answer?
+
+  \vfill
+  Our project focuses on intermediate steps that have an exact, checkable result.
+\end{frame}
 \section{Method}
 % Method 1/4
 \begin{frame}{A minimal task for compositional generalization}
