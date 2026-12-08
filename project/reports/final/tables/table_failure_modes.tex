@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{llcccccc}
+\toprule
+Held-out order & Method & Target & Seen $L{\to}R$ & Seen $S{\to}L$ & $o_1(s)$ & $o_2(s)$ & Other \\
+\midrule
+$S \to R$ & Direct & 0.0 & 64.5 & 9.5 & 0.0 & 0.0 & 26.0 \\
+ & Steps & 86.5 & 0.5 & 0.0 & 0.0 & 5.5 & 7.5 \\
+ & Copy & 0.0 & 76.0 & 3.0 & 0.0 & 0.0 & 21.0 \\
+\midrule
+$L \to S$ & Direct & 0.5 & 8.5 & 43.5 & 17.0 & 0.0 & 30.5 \\
+ & Steps & 83.5 & 0.0 & 0.0 & 0.5 & 0.0 & 16.0 \\
+ & Copy & 0.5 & 2.0 & 42.5 & 18.0 & 0.5 & 36.5 \\
+\bottomrule
+\end{tabular}
+\caption{Exact-match decomposition (\%) of held-out test predictions ($n=200$ per order) across candidate programs applied to raw input $s$ ($R$: \texttt{REVERSE}, $L$: \texttt{ROTATE\_LEFT}, $S$: \texttt{SWAP\_FIRST\_TWO}). Categories are mutually exclusive because inputs have $\ge 4$ distinct characters.}
+\label{tab:failure_modes}
+\end{table}

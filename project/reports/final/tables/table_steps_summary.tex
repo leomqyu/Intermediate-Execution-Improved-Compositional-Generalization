@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Split / composition & Final & Step 1 & Final$|$S1 ok & State-cons. \\
+\midrule
+Seen (all) & 88.5 & 91.8 & 96.2 & 95.5 \\
+Unseen (all) & 85.0 & 92.5 & 91.4 & 91.0 \\
+SWAP\_FIRST\_TWO$\to$REVERSE & 86.5 & 94.5 & 91.5 & 91.5 \\
+ROTATE\_LEFT$\to$SWAP\_FIRST\_TWO & 83.5 & 90.5 & 91.2 & 90.5 \\
+\bottomrule
+\end{tabular}
+\caption{v2 Steps-model accuracy (\%) overall and by held-out composition. State-cons.~is continuation accuracy from the model's own predicted first state.}
+\label{tab:steps}
+\end{table}

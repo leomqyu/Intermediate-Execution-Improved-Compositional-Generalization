@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+Composition & \multicolumn{2}{c}{Direct} & \multicolumn{2}{c}{Steps} & \multicolumn{2}{c}{Copy} \\
+ & seen & unseen & seen & unseen & seen & unseen \\
+\midrule
+REVERSE$\to$ROTATE\_LEFT & 81.0 & -- & 89.0 & -- & 80.0 & -- \\
+REVERSE$\to$SWAP\_FIRST\_TWO & 85.0 & -- & 85.0 & -- & 85.0 & -- \\
+ROTATE\_LEFT$\to$REVERSE & 87.0 & -- & 88.0 & -- & 80.0 & -- \\
+ROTATE\_LEFT$\to$SWAP\_FIRST\_TWO & -- & 0.5 & -- & 83.5 & -- & 0.5 \\
+SWAP\_FIRST\_TWO$\to$REVERSE & -- & 0.0 & -- & 86.5 & -- & 0.0 \\
+SWAP\_FIRST\_TWO$\to$ROTATE\_LEFT & 84.0 & -- & 92.0 & -- & 71.0 & -- \\
+\bottomrule
+\end{tabular}
+\caption{v2 accuracy (\%) by composition. Held-out compositions have no seen-test entry.}
+\label{tab:percomp}
+\end{table}

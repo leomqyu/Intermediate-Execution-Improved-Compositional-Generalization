@@ -1,0 +1,458 @@
+\documentclass{article}
+\usepackage{iclr2027_conference}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\input{math_commands.tex}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
+\input{numbers.tex}
+\iclrfinalcopy
+
+\title{Do Intermediate Execution Steps Improve Compositional Generalization?\\
+A Controlled Permutation Study}
+
+\author{Wei Dai \quad Yanru Song \quad Muquan Yu}
+
+\begin{document}
+\maketitle
+\lhead{DATA8014 Course Project}
+
+\begin{abstract}
+Can a language model compose two familiar operations in an order it has never
+practiced? We fine-tune Qwen2.5-0.5B-Instruct with LoRA on string permutations
+under three supervision schemes. All three reach \CopySeen--\StepsSeen\% accuracy
+on practiced orders. On two held-out orders, a model trained to write
+the string after the first operation (Steps) solves 340 of 400 examples
+(\StepsUnseen\%). Models trained to give the final answer directly (Direct)
+or to copy the input first (Copy) each solve one. Two familiar operation pairs
+account for more than half of each baseline's wrong answers. Steps writes the
+correct first state about as often on held-out orders as on seen orders. Its
+\StepsGap-point gap in final accuracy arises during continuation. In a
+separate intervention, swapping two characters of the supplied first state
+changes \StepsOracleModChanged\% of answers, and
+\StepsOracleMod\% correctly apply the second operation to the edited string.
+Supervising the intermediate result gives the model a state it can use when
+the order of operations changes.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Reversing a string and swapping its first two characters are easy to specify
+individually. Their order matters. On \texttt{abcd}, swapping and then
+reversing gives \texttt{dcab}, whereas reversing and then swapping gives
+\texttt{cdba}. A model can learn both operations and perform well on practiced
+pairs while still getting a new pairing wrong. This is a test of
+\emph{systematicity}, the ability to recombine familiar operations at a fixed
+program depth \citep{lake2018generalization,hupkes2020compositionality}.
+
+We use three permutations that preserve the input's characters and length.
+For an input $s$ and operations $o_1$ and $o_2$, the final answer
+$y=o_2(o_1(s))$ specifies a single permutation of the input positions.
+Supervising $z=o_1(s)$ as well gives the model practice producing a first
+result and applying the remaining operation with that result in view.
+A longer response also affords more decoding steps. We separate these effects
+by training a third model to copy $s$ before producing $y$.
+
+We compare all three models on the same split and ask three questions.
+\textbf{RQ1.} Does writing the first result improve accuracy on held-out
+orders, and does copying the input yield a similar gain?
+\textbf{RQ2.} How well do the baselines execute individual operations, which
+practiced pairs explain their errors on new orders, and where does Steps fail?
+\textbf{RQ3.} If we edit the written state, does the model apply the remaining
+operation to the edited string?
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Compositional generalization.}
+On SCAN, sequence-to-sequence models that learned individual commands
+struggled to reuse them in novel combinations \citep{lake2018generalization}.
+\citet{hupkes2020compositionality} distinguish systematic recombination from
+productivity, the ability to handle larger structures. Our split holds program
+depth at two and varies which ordered pairs appear in training.
+
+\paragraph{Intermediate supervision.}
+\citet{yao2026cot} study how chain-of-thought training helps models combine
+learned skills on new tasks. \citet{kong2026traces} examine how supervised
+traces and reinforcement learning contribute to the reuse of skills.
+Our supervised comparison varies just what the model writes before its answer.
+An input copy and a first-step result have the same character length, but only
+the latter supplies the operand for the second step.
+
+\paragraph{Faithfulness of intermediate text.}
+\citet{lanham2023measuring} edit reasoning traces to measure how a model's
+prediction depends on them. \citet{chen2025reasoning} show that a trace can
+omit a hint that influenced the answer. Here an edit yields an exact
+counterfactual prediction. Once we supply a different state $z'$, we can ask
+whether the new answer equals $o_2(z')$.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Permutation task}
+
+An input $s=s_0\ldots s_{n-1}$ has length $n\in\{4,5,6\}$ and distinct
+characters from $\Sigma=\{a,b,c,d,e,f\}$. The domain $\mathcal X$ contains
+$360+720+720=1{,}800$ such strings. Each operator permutes their positions.
+\begin{align*}
+R(s) = \texttt{REVERSE}(s) &= s_{n-1}\ldots s_1 s_0,\\
+L(s) = \texttt{ROTATE\_LEFT}(s) &= s_1 s_2\ldots s_{n-1} s_0,\\
+S(s) = \texttt{SWAP\_FIRST\_TWO}(s) &= s_1 s_0 s_2\ldots s_{n-1}.
+\end{align*}
+We write $o_1{\to}o_2$ in execution order, so $z=o_1(s)$ and $y=o_2(z)$.
+Each operator is a bijection on $\mathcal X$. The intermediate state therefore
+has the same length and characters as the input, whichever order is held out.
+This design addresses a confound in an earlier pilot. There,
+\texttt{APPEND\_X}$\to$\texttt{REVERSE} required reversing a string containing
+\texttt{x}, a character absent from inputs to \texttt{REVERSE} during training.
+
+\subsection{Compositional split and data controls}
+
+We exclude repeated operators such as $R{\to}R$. Of the six remaining pairs,
+four appear in training and two are held out, $S{\to}R$ and $L{\to}S$
+(Table~\ref{tab:data}). Every
+operator appears on its own and in each position during training. The split
+also gives a way to recognize some wrong answers. For example, the only
+training pair ending in $R$ is $L{\to}R$, and the only training pair combining
+$L$ and $S$ is $S{\to}L$. Both familiar pairs keep $s_0$ at the front. The held-out
+pairs place $s_{n-1}$ and $s_2$ there, respectively.
+
+We partition the 1,800 strings into six disjoint input pools. Each split has
+the same length distribution (20\% length four, 40\% length five, 40\% length
+six). A string may appear with different programs within its split. Each
+$(s,\text{program})$ appears at most once, and each two-step target differs from $s$,
+either single-operation output, and the output for the reversed order.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+$o_1 \backslash o_2$ & $R$ & $L$ & $S$ \\
+\midrule
+$R$ & -- & Seen & Seen \\
+$L$ & Seen & -- & \textbf{Held out} \\
+$S$ & \textbf{Held out} & Seen & -- \\
+\bottomrule
+\end{tabular}
+\hfill
+\begin{tabular}{lr}
+\toprule
+Dataset split & Examples (pool) \\
+\midrule
+Train (4 seen + 3 prim.) & 3{,}600 (900) \\
+Validation (4 seen + 3 prim.) & 360 (200) \\
+Seen-composition test & 400 (200) \\
+Unseen-composition test & 400 (250) \\
+Primitive-operation test & 150 (150) \\
+Intervention (held-out) & 100 (100) \\
+\bottomrule
+\end{tabular}
+\caption{Ordered pairs used in training and held out for evaluation (left).
+Split sizes and allocated raw-input pool sizes (right). Training includes
+3,000 two-step and 600 single-operation examples.}
+\label{tab:data}
+\end{table}
+
+\subsection{Model and supervision}
+
+We fine-tune \texttt{Qwen2.5-0.5B-Instruct} \citep{qwen2024technical} with
+LoRA \citep{hu2022lora} on all attention and MLP projection matrices
+(rank 8, $\alpha=16$, dropout 0). All runs use the same initial checkpoint,
+training examples, and user prompt, which gives the input string and the
+operations in execution order. We vary the supervised response.
+\begin{itemize}
+\item \textbf{Direct} generates \texttt{Answer:} followed by $y$.
+\item \textbf{Steps} generates \texttt{Step 1:} followed by $z$, then
+\texttt{Answer:} followed by $y$ on the next line. On a single-operation
+example it gives only the answer.
+\item \textbf{Copy} generates \texttt{Copy:} followed by $s$, then
+\texttt{Answer:} followed by $y$ on the next line, for both single- and
+two-operation examples.
+\end{itemize}
+
+For Steps, the two-step target factorizes as
+\[
+p_\theta(z,y\mid s,o_1,o_2)
+= p_\theta(z\mid s,o_1,o_2)\,p_\theta(y\mid s,o_1,o_2,z).
+\]
+For a continuation that executes the second operation independently, $z$ and
+$o_2$ suffice to determine $y$. The decoder also sees the raw input and both
+operations. On an unedited item, $o_2(z)$ and $(o_2\circ o_1)(s)$ coincide
+when the written state is correct. Editing $z$ makes the two predictions differ.
+
+We train on assistant target tokens with AdamW for 10 epochs, using an
+effective batch size of 16, a learning rate of $2\times10^{-4}$ with a cosine
+schedule and 3\% warmup, and training seed 42. Each run takes 543--548 seconds
+in BF16 on one NVIDIA L40S. We select the checkpoint with lowest validation
+loss for each method.
+
+\subsection{Evaluation}
+
+We decode greedily and score the parsed final string by exact match. The
+generalization gap is seen minus held-out accuracy in percentage points. For
+Steps, we also score the predicted first state $\hat z$, the final answer given
+a correct $\hat z$, and agreement with $o_2(\hat z)$ even when $\hat z$ is
+wrong. We report 95\% bootstrap intervals from 2,000 resamples of test items,
+pairing predictions by item for differences between models. These intervals
+describe test-sample uncertainty for the fitted models.
+
+\subsection{Intermediate-state intervention}
+
+On a separate set of 100 examples (50 per held-out order), we swap the last two
+characters of the supplied state. The swap preserves length and character
+content. For a gold state, the edited string $z'$ remains in $\mathcal X$ and
+$o_2(z')$ always differs from the original answer. We compare three ways of supplying the state.
+\begin{itemize}
+\item \textbf{Oracle.} We keep the original user prompt and prefill the
+assistant response with \texttt{Step 1:} and the gold state, followed on the
+next line by \texttt{Answer:}. In the paired edit, we replace only the state.
+\item \textbf{Self-generated.} We first let the model generate its own state.
+We then prefill the same response format with that state or its edited version.
+We report results for all parseable states and for the subset that was correct
+before editing.
+\item \textbf{State-only.} The user message gives the raw input, the supplied
+state, and the remaining operation. It tells the model that the previous
+operations have already been applied and asks it to apply only the remaining
+one. It omits the name of the first operation. The assistant prefix is
+\texttt{Answer:}. We supply the gold or edited gold state in this format.
+\end{itemize}
+For each edit, we measure how often the answer changes relative to its paired
+control and how often it equals the second operation applied to the edited
+state. Unedited controls are scored against the original task answer.
+
+\section{Experiments and Results}
+\label{sec:results}
+
+\subsection{RQ1. Generalization to held-out orders}
+
+\input{tables/table_main.tex}
+
+On the four familiar orders, all three models exceed 75\% exact match
+(Table~\ref{tab:main} and Figure~\ref{fig:main}). On the 400 held-out items,
+Steps solves 340, while Direct and Copy each solve one. Steps gains
+\GainDirectStepsUnseen\ percentage points over Direct and
+\DiffStepsCopyUnseen\ over Copy (paired 95\% intervals in brackets). Its
+seen-to-held-out gap is \StepsGap\ points, compared with \DirectGap\ for Direct
+and \CopyGap\ for Copy.
+
+\input{tables/table_per_composition.tex}
+
+The advantage holds for both orders. Steps reaches \StepsSR\% when swapping
+then reversing ($S{\to}R$) and \StepsRLS\% when rotating then swapping
+($L{\to}S$). Direct and Copy each miss all 200 examples of the first order and
+solve one of 200 of the second (Table~\ref{tab:percomp} and
+Figure~\ref{fig:heldout}).
+
+Training targets average \DirectTargetTokens\ tokens for Direct,
+\CopyTargetTokens\ for Copy, and \StepsTargetTokens\ for Steps. On held-out
+items, Copy generates 5.6 extra tokens per answer over Direct and Steps
+generates 7.6 (\CopyGenTokens\ and \StepsGenTokens\ tokens in total, against
+\DirectGenTokens\ for Direct). Despite the extra decoding, Copy and Direct
+each solve just one held-out item.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_main_accuracy.png}
+\caption{Exact-match accuracy on seen and held-out orders.}
+\label{fig:main}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_heldout_compositions.png}
+\caption{Exact-match accuracy on each held-out order.}
+\label{fig:heldout}
+\end{minipage}
+\end{figure}
+
+\subsection{RQ2. Which operations account for the errors?}
+
+\input{tables/table_primitive.tex}
+
+On single-operation test items, Direct and Copy reach \DirectPrim\% and
+\CopyPrim\%, respectively. Steps reaches \StepsPrim\% and improves on all three
+primitives (Table~\ref{tab:primitive}). As a reference, if Direct retained
+its single-operation accuracies across positions and the two steps succeeded
+independently, both would succeed on $0.74\times0.72\approx53\%$ of
+$S{\to}R$ items and $0.82\times0.74\approx61\%$ of $L{\to}S$ items.
+Its measured exact-match accuracies are \DirectSR\% and \DirectRLS\%.
+The errors themselves show what Direct and Copy do with an unfamiliar order.
+
+\input{tables/table_failure_modes.tex}
+
+\paragraph{A familiar pair in place of the requested one.}
+For each held-out input, Table~\ref{tab:failure_modes} compares the prediction
+with the target, the two familiar pairs $L{\to}R$ and $S{\to}L$, and each
+requested operation applied alone. These five strings are distinct on this
+domain. For example, on the held-out $S{\to}R$ item \texttt{abde}, Steps
+writes \texttt{bade} and answers \texttt{edab}. Direct and Copy both answer
+\texttt{aedb}, exactly what rotating and then reversing the input would give.
+
+This substitution accounts for \DirectSRSeenLR\% of Direct and \CopySRSeenLR\%
+of Copy predictions on $S{\to}R$. The familiar $L{\to}R$ agrees with the
+requested last operation. The input's first character also opens
+\DirectSRInitZero\% of Direct answers and \CopySRInitZero\% of Copy answers,
+although the target begins with the input's last character. On $L{\to}S$,
+the most frequent listed error is the
+reversed order $S{\to}L$ (\DirectRLSSeenSL\% Direct, \CopyRLSSeenSL\% Copy).
+Another \DirectRLSOnlyOpOne\% and \CopyRLSOnlyOpOne\%, respectively, match
+$L(s)$ alone.
+
+\input{tables/table_steps_summary.tex}
+
+\paragraph{The first step transfers. Continuation accounts for the gap.}
+Steps writes the correct first state on \StepsStepOneSeen\% of seen items and
+\StepsStepOneUnseen\% of held-out items. Given a correct first state, final
+accuracy falls from \StepsFinalGivenSeen\% to \StepsFinalGivenUnseen\%
+(Table~\ref{tab:steps}). A wrong first state still leads to a correct answer
+on one of 33 such seen items and two of 30 held-out items. That leaves 32
+seen and 28 held-out final errors with a wrong first state. Errors after a
+correct first state rise from 14 to 32 (Figure~\ref{fig:errors}). Across 400
+items per split, those 18 additional continuation errors, offset by four
+fewer errors with a wrong first state, account for the \StepsGap-point gap.
+On $S{\to}R$, \StepsSRRawRevN\ of
+\StepsSRContErrN\ errors after a correct first step exactly match $R(s)$,
+the reversal of the original input.
+
+\subsection{RQ3. Does the model use the written state?}
+
+\input{tables/table_intervention.tex}
+
+\paragraph{Editing the state changes the computation.}
+With the gold first state in the assistant prefix, Steps answers
+\StepsOracleCtrl\% of the 100 intervention items correctly. Editing that
+state changes \StepsOracleModChanged\% of answers. Of the 100 new answers,
+\StepsOracleMod\% equal $o_2(z')$ and only \StepsOracleModOrig\% equal the
+original answer (Table~\ref{tab:intervention} and Figure~\ref{fig:intervention}).
+Direct and Copy also change many answers under the same edit
+(\DirectOracleModChanged\% and \CopyOracleModChanged\%), but only
+\DirectOracleMod\% and \CopyOracleMod\% follow the edited state. Only Steps
+practiced this prefix format in training.
+
+Steps supplies a parseable first state on all \SelfTotal\ items and the correct
+one on \SelfN. Replaying its own state gives \StepsSelfCtrl\% accuracy against
+the original answer. On all four items with a wrong first state, Steps
+correctly applies $o_2$ to what it wrote, so all four miss the original answer.
+Scored against the supplied state throughout, Steps executes the second
+operation correctly on 94 of 100 controls and \StepsSelfMod\% of edited states,
+including three of those four after editing. On the \SelfN\ items with a
+correct first state, accuracy is \SelfCtrlCorrect\% before editing and
+\SelfModCorrect\% after.
+
+\input{tables/table_intervention_by_comp.tex}
+
+\paragraph{Reversal is sensitive to how the state is supplied.}
+Moving the state into the user message and providing only the remaining
+operation has different effects on the two orders (Table~\ref{tab:intcomp}).
+For $L{\to}S$, Steps reaches \StepsStateCtrlRLS\% with the gold state and
+\StepsStateModRLS\% with the edited state, close to the oracle-prefix results
+(\StepsOracleCtrlRLS\% and \StepsOracleModRLS\%). For $S{\to}R$, accuracy falls
+from \StepsOracleCtrlSR\% to \StepsStateCtrlSR\% on gold states and from
+\StepsOracleModSR\% to \StepsStateModSR\% on edited states.
+
+On \StepsStateCtrlSRLeakN\ of the \StepsStateSRN\ unedited state-only reversal
+items, Steps returns $R(s)$. Since $z=S(s)$ and swapping twice restores $s$,
+this output also equals $R(S(z))$. Editing the last two characters separates
+these predictions. Only one of the \StepsStateSRN\ edited answers equals
+$R(s)$, while \StepsStateModSRLeakN\ equal $R(S(z'))$. These answers retain
+the edit in the suffix and the raw input's ordering in the first two positions
+before reversal. For example, the input \texttt{eacf} gives the gold
+state \texttt{aecf}, edited to \texttt{aefc}. The oracle prefix yields the
+correct reversal \texttt{cfea}. In the state-only prompt, Steps gives
+\texttt{cfae}. Its first two letters reflect the edit and its final two match
+the reversal of the raw input's first two letters.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_error_taxonomy.png}
+\caption{Steps final-answer errors as percentages of all 400 items in each split.}
+\label{fig:errors}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_intervention.png}
+\caption{Accuracy on 100 intervention items. Only Steps generated states for the self conditions.}
+\label{fig:intervention}
+\end{minipage}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Why the baselines generalize poorly.}
+A final answer on a training item rewards both sequential execution and a
+direct mapping from the practiced pair to its output positions. At test time,
+two familiar permutations account for 252 of Direct's 399 errors and 247 of
+Copy's 399 errors. Steps produces either of those two outputs just once in
+400 items. This pattern fits a shortcut in which a partial match to the
+instruction selects a practiced pair. For swap-then-reverse, the most common
+substitution preserves the last operation. For rotate-then-swap, it preserves
+both operations but exchanges their order.
+
+\paragraph{What writing the state contributes.}
+A correct first-state target gives both parts of a training pair a reusable
+meaning. The first prediction has the same answer whenever $s$ and $o_1$ are
+the same, across choices of $o_2$. Once $z$ is written, the remaining target is
+a single familiar operation on a valid string. Copy provides another look at
+$s$ and a similar number of decoding steps, but the full two-operation
+transformation still lies ahead. When we put the written state in conflict with the
+original program, the answer usually follows the written state.
+
+Domain closure matters for interpreting that transfer. In the pilot, Steps
+solved only 1\% of append-then-reverse items, where the appended character was
+new to reversal. Here every intermediate permutation stays in the same string
+domain, so the held-out orders test recombination on familiar kinds of inputs.
+
+Moving the state into the user prompt and omitting the first operation exposes
+a difference between the two continuations. Reversal is already Steps' weakest
+isolated operation (\StepsPrimRev\%, against \StepsPrimRot\% for rotation and
+\StepsPrimSwap\% for swapping). After a first-step swap, reversal must carry
+the swapped characters all the way to the end of the answer. That is precisely
+where the raw input's ordering reappears. The same mixed ordering also accounts
+for five of the six reversal errors with an edited oracle prefix.
+
+\section{Limitations and Conclusion}
+\label{sec:limitations}
+
+The experiment covers one 0.5B model, one training seed, and two held-out
+orders at depth two. First-state supervision improves isolated primitive
+accuracy from \DirectPrim\% to \StepsPrim\%. The baseline errors also identify
+a distinct failure of composition. Most reproduce one of two practiced
+permutations on an input that calls for a different order. Deeper programs
+would test whether a model can reuse its written state over several operations.
+
+On this task, supervising the first result raises held-out accuracy from one
+correct answer in 400 to 340. Copying the input leaves accuracy at one in 400.
+The prefix edits show that the intermediate string serves as the operand for
+the next operation, even when the two operations occur in a new order.
+
+\section*{Reproducibility Statement}
+Data generation uses seed 1234. The \texttt{clean-permutation-v2} manifest
+records split counts, overlap checks, length distributions, and file hashes.
+Per-example predictions and intervention outputs are archived in
+\path{project/experiments/v2_clean/metrics/}. The aggregation script derives
+the reported accuracies, tables, and intervals from these records. Commands for data generation, tests, training,
+evaluation, and aggregation appear in \path{project/README.md}.
+
+\section*{AI Use Statement}
+Generative AI tools assisted with code implementation, experiment
+orchestration, and manuscript editing. We designed the study, ran the GPU
+experiments, and checked the results against the saved predictions.
+
+\bibliographystyle{iclr2027_conference}
+\bibliography{references}
+
+\end{document}
