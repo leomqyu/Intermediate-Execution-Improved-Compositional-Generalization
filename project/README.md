@@ -148,7 +148,7 @@ srun --jobid=$JOB --overlap --ntasks=1 --cpus-per-task=8 \
 .venv/bin/python project/scripts/aggregate_v2.py
 
 # Rebuild the report
-cd project/reports/final && tectonic report.tex
+cd final && tectonic report.tex
 ```
 
 Individual stages:

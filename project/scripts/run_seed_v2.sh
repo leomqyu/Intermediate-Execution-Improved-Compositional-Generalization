@@ -3,7 +3,7 @@
 # permutation dataset.  Must be launched inside the interactive L40S allocation
 # with srun --jobid=<id> --overlap.
 set -uo pipefail
-ROOT=/grp01/cs_yzyu/mqyu26/workspace/cw/8014-proj
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT/project/configs/env.sh"
 cd "$ROOT" || exit 1
 

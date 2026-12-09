@@ -1,5 +1,5 @@
 # Shared environment for this project. Source before running anything.
-export HF_HOME=/grp01/cs_yzyu/mqyu26/tmp/hf_home
+export HF_HOME=${HF_HOME:-"$HOME/.cache/huggingface"}
 export HF_HUB_CACHE=$HF_HOME/hub
 export HF_XET_CACHE=$HF_HOME/xet
 export HF_HUB_DISABLE_XET=1

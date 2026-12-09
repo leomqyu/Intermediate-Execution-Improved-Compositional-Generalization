@@ -2,7 +2,7 @@
 # Train and evaluate all three supervision methods for one paired seed.
 # Must be executed inside the allocated L40S interactive job.
 set -uo pipefail
-ROOT=/grp01/cs_yzyu/mqyu26/workspace/cw/8014-proj
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT/project/configs/env.sh"
 cd "$ROOT" || exit 1
 mkdir -p project/outputs/logs project/outputs/metrics
